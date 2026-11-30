@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriConnect AI Assistant</title>
+    <link rel="stylesheet" href="chatbot.css">
+</head>
+
+<body>
+
+    <div class="chat-container">
+
+        <header class="chat-header">
+            <div class="logo">🌱</div>
+
+            <div class="header-info">
+                <h2>AgriConnect AI</h2>
+                <p id="roleStatus">Agricultural Assistant • Online</p>
+            </div>
+
+            <select id="roleSelect">
+                <option value="farmer">Farmer</option>
+                <option value="buyer">Buyer</option>
+            </select>
+
+            <select id="languageSelect">
+                <option value="en">English</option>
+                <option value="kn">ಕನ್ನಡ</option>
+            </select>
+        </header>
+
+        <div class="chat-body" id="chatBody">
+
+            <div class="message bot-message">
+                Hello! Welcome to AgriConnect AI.
+                How can I help you today?
+            </div>
+
+        </div>
+
+       <div class="chat-input-area">
+    <input
+        type="text"
+        id="userInput"
+        placeholder="Ask about crop prices, selling..."
+    >
+
+    <button id="micButton" type="button">🎤</button>
+
+    <button id="sendButton">Send</button>
+</div>
+
+    <script type="module" src="chatbotUI.js"></script>
+
+</body>
+</html>

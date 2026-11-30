@@ -1,0 +1,184 @@
+import { speakText } from "./textToSpeech.js";
+import getChatbotResponse from "./chatbot.js";
+
+const chatBody = document.getElementById("chatBody");
+const userInput = document.getElementById("userInput");
+const sendButton = document.getElementById("sendButton");
+const micButton = document.getElementById("micButton");
+const languageSelect = document.getElementById("languageSelect");
+const roleSelect = document.getElementById("roleSelect");
+const roleStatus = document.getElementById("roleStatus");
+
+let selectedLanguage = "en";
+let selectedRole = "farmer";
+
+// Display messages
+
+function addMessage(message, sender) {
+    const messageDiv = document.createElement("div");
+
+    messageDiv.classList.add("message");
+    messageDiv.classList.add(
+        sender === "user" ? "user-message" : "bot-message"
+    );
+
+    // Message text
+    const messageText = document.createElement("span");
+    messageText.textContent = message;
+    messageDiv.appendChild(messageText);
+
+    // Add speaker button only to bot messages
+    if (sender === "bot") {
+        const speakerButton = document.createElement("button");
+
+        speakerButton.textContent = "🔊";
+        speakerButton.classList.add("speak-button");
+        speakerButton.title = "Listen to response";
+
+        speakerButton.addEventListener("click", function() {
+            speakText(message, selectedLanguage);
+        });
+
+        messageDiv.appendChild(speakerButton);
+    }
+
+    chatBody.appendChild(messageDiv);
+    chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+
+// Send message
+function sendMessage() {
+    const message = userInput.value.trim();
+
+    if (message === "") return;
+
+    addMessage(message, "user");
+
+    const response = getChatbotResponse(
+        message,
+        selectedLanguage,
+        selectedRole
+    );
+
+    addMessage(response, "bot");
+
+    userInput.value = "";
+}
+
+// Language selection
+languageSelect.addEventListener("change", function() {
+    selectedLanguage = languageSelect.value;
+
+    if (selectedLanguage === "kn") {
+        addMessage(
+            "ಭಾಷೆಯನ್ನು ಕನ್ನಡಕ್ಕೆ ಬದಲಾಯಿಸಲಾಗಿದೆ. ಈಗ ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಕೇಳಿ!",
+            "bot"
+        );
+    } else {
+        addMessage(
+            "Language changed to English. Ask your question!",
+            "bot"
+        );
+    }
+});
+
+// Farmer / Buyer selection
+
+// Farmer / Buyer selection
+roleSelect.addEventListener("change", function() {
+    selectedRole = roleSelect.value;
+
+    // Clear previous conversation
+    chatBody.innerHTML = "";
+
+    // Update role status
+    roleStatus.textContent =
+        selectedRole === "farmer"
+            ? "Farmer Assistant • Online"
+            : "Buyer Assistant • Online";
+
+    // Display fresh welcome message
+    if (selectedLanguage === "kn") {
+        if (selectedRole === "farmer") {
+            addMessage(
+                "ನಮಸ್ಕಾರ! ರೈತರಿಗೆ ಸ್ವಾಗತ. ಬೆಳೆಗಳ ಬೆಲೆ ಮತ್ತು ಮಾರಾಟದ ಬಗ್ಗೆ ಕೇಳಿ!",
+                "bot"
+            );
+        } else {
+            addMessage(
+                "ನಮಸ್ಕಾರ! ಖರೀದಿದಾರರಿಗೆ ಸ್ವಾಗತ. ಬೆಳೆಗಳು ಮತ್ತು ಖರೀದಿಯ ಬಗ್ಗೆ ಕೇಳಿ!",
+                "bot"
+            );
+        }
+    } else {
+        if (selectedRole === "farmer") {
+            addMessage(
+                "Hello Farmer! Welcome to AgriConnect AI. Ask me about crop prices and selling.",
+                "bot"
+            );
+        } else {
+            addMessage(
+                "Hello Buyer! Welcome to AgriConnect AI. Ask me about crops and purchasing.",
+                "bot"
+            );
+        }
+    }
+});
+
+
+// Button click
+sendButton.addEventListener("click", sendMessage);
+
+// Enter key
+userInput.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+});
+ 
+// Microphone - Speech to Text
+
+const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (!micButton) {
+    console.error("Microphone button not found!");
+} else if (!SpeechRecognition) {
+    console.error("Speech recognition is not supported!");
+    micButton.disabled = true;
+} else {
+
+    const recognition = new SpeechRecognition();
+
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    micButton.addEventListener("click", function() {
+
+        recognition.lang = selectedLanguage === "kn"
+            ? "kn-IN"
+            : "en-IN";
+
+        try {
+            recognition.start();
+            micButton.textContent = "🔴";
+        } catch (error) {
+            console.error("Microphone error:", error);
+        }
+    });
+
+    recognition.onresult = function(event) {
+        userInput.value =
+            event.results[0][0].transcript;
+    };
+
+    recognition.onend = function() {
+        micButton.textContent = "🎤";
+    };
+
+    recognition.onerror = function(event) {
+        micButton.textContent = "🎤";
+        console.error("Speech recognition error:", event.error);
+    };
+}
