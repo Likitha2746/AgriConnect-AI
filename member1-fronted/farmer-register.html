@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Registration | AgriConnect AI</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="login-container">
+    <div class="login-box">
+
+        <h1>👨‍🌾 Farmer Registration</h1>
+        <p>Create your AgriConnect AI account</p>
+
+        <form id="registerForm" onsubmit="return registerFarmer(event)">
+
+            <label>Full Name</label>
+            <input type="text" id="name" placeholder="Enter full name" required>
+
+            <label>Farmer ID</label>
+            <input type="text" id="farmerId" placeholder="Enter Farmer ID" required>
+
+            <label>Mobile Number</label>
+            <input type="tel" id="mobile" placeholder="Enter 10-digit mobile number"
+                   pattern="[0-9]{10}" maxlength="10" required>
+
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Create password"
+                   minlength="6" required>
+
+            <label>Confirm Password</label>
+            <input type="password" id="confirmPassword"
+                   placeholder="Confirm password" required>
+
+            <button type="submit">Register as Farmer</button>
+
+        </form>
+
+        <p id="message"></p>
+
+        <p>Already registered?
+            <a href="farmer-login.html">Login here</a>
+        </p>
+
+        <p><a href="index.html">← Back to Home</a></p>
+
+    </div>
+</div>
+
+<script>
+function registerFarmer(event) {
+    event.preventDefault();
+
+    const name = document.getElementById("name").value.trim();
+    const farmerId = document.getElementById("farmerId").value.trim();
+    const mobile = document.getElementById("mobile").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+    const message = document.getElementById("message");
+
+    if (!/^[0-9]{10}$/.test(mobile)) {
+        message.innerText = "Enter a valid 10-digit mobile number!";
+        return false;
+    }
+
+    if (password.length < 6) {
+        message.innerText = "Password must contain at least 6 characters!";
+        return false;
+    }
+
+    if (password !== confirmPassword) {
+        message.innerText = "Passwords do not match!";
+        return false;
+    }
+
+    if (localStorage.getItem("farmer_" + mobile)) {
+        message.innerText = "Mobile number already registered!";
+        return false;
+    }
+
+    const farmer = {
+        name: name,
+        farmerId: farmerId,
+        mobile: mobile,
+        password: password
+    };
+
+    localStorage.setItem("farmer_" + mobile, JSON.stringify(farmer));
+
+    alert("Farmer registration successful!");
+
+    window.location.href = "farmer-login.html";
+
+    return false;
+}
+</script>
+
+</body>
+</html>

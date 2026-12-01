@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer Login | AgriConnect AI</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="login-container">
+    <div class="login-box">
+
+        <h1>🛒 Buyer Login</h1>
+        <p>Welcome back to AgriConnect AI</p>
+
+        <form onsubmit="return buyerLogin(event)">
+
+            <label>Mobile Number</label>
+            <input type="tel" id="mobile"
+                placeholder="Enter mobile number"
+                maxlength="10"
+                required>
+
+            <label>Password</label>
+            <input type="password" id="password"
+                placeholder="Enter password"
+                required>
+
+            <button type="submit">Login as Buyer</button>
+
+        </form>
+        <div id="forgotForm" style="display:none; margin-top:20px;">
+
+    <h3>Reset Buyer Password</h3>
+
+    <label>Registered Mobile Number</label>
+    <input type="tel" id="resetMobile"
+        placeholder="Enter mobile number" maxlength="10">
+
+    <label>Last 4 Digits of Aadhaar Number</label>
+    <input type="text" id="resetAadhaar"
+        placeholder="Enter last 4 digits" maxlength="4">
+
+    <label>New Password</label>
+    <input type="password" id="newPassword"
+        placeholder="Enter new password">
+
+    <label>Confirm New Password</label>
+    <input type="password" id="confirmNewPassword"
+        placeholder="Confirm new password">
+
+    <button type="button" onclick="resetBuyerPassword()">
+        Reset Password
+    </button>
+
+    <p id="resetMessage"></p>
+
+</div>
+
+        <p id="message"></p>
+
+        <p class="forgot-password">
+            <button type="button"
+        onclick="showForgotForm(event)">
+                forgot Password?
+            </button>
+        </p>
+        <div id="forgotForm" style="display:none; margin-top:20px;">
+
+    <h3>Reset Buyer Password</h3>
+
+    <label>Registered Mobile Number</label>
+    <input type="tel" id="resetMobile" maxlength="10">
+
+    <label>Last 4 Digits of Aadhaar</label>
+    <input type="text" id="resetAadhaar" maxlength="4">
+
+    <label>New Password</label>
+    <input type="password" id="newPassword">
+
+    <label>Confirm New Password</label>
+    <input type="password" id="confirmNewPassword">
+
+    <button type="button" onclick="resetBuyerPassword()">
+        Reset Password
+    </button>
+
+    <p id="resetMessage"></p>
+</div>
+
+        <p>
+            New buyer?
+            <a href="buyer-register.html">Register here</a>
+        </p>
+
+        <p>
+            <a href="index.html">← Back to Home</a>
+        </p>
+
+    </div>
+</div>
+
+<script>
+
+function buyerLogin(event) {
+    event.preventDefault();
+
+    const mobile = document.getElementById("mobile").value.trim();
+    const password = document.getElementById("password").value;
+
+    const storedBuyer = localStorage.getItem("buyer_" + mobile);
+
+    const message = document.getElementById("message");
+
+    if (!storedBuyer) {
+        message.innerText = "Mobile number is not registered!";
+        return false;
+    }
+
+    const buyer = JSON.parse(storedBuyer);
+
+    if (buyer.password === password) {
+
+        window.location.href = "buyer.html";
+
+    } else {
+
+        message.innerText = "Incorrect password!";
+
+    }
+
+    return false;
+}
+
+function forgotPassword(event) {
+    event.preventDefault();
+
+    const mobile = document.getElementById("mobile").value.trim();
+
+    if (!mobile) {
+        alert("Enter your registered mobile number first.");
+        return;
+    }
+
+    const storedBuyer = localStorage.getItem("buyer_" + mobile);
+
+    if (!storedBuyer) {
+        alert("Mobile number is not registered!");
+        return;
+    }
+
+    const buyer = JSON.parse(storedBuyer);
+
+    const newPassword = prompt("Enter your new password:");
+
+    if (newPassword === null) return;
+
+    if (newPassword.trim().length < 6) {
+        alert("Password must be at least 6 characters.");
+        return;
+    }
+
+    const confirmPassword = prompt("Confirm your new password:");
+
+    if (confirmPassword === null) return;
+
+    if (newPassword !== confirmPassword) {
+        alert("Passwords do not match!");
+        return;
+    }
+
+    buyer.password = newPassword.trim();
+
+    localStorage.setItem(
+        "buyer_" + mobile,
+        JSON.stringify(buyer)
+    );
+
+    alert("Password changed successfully!");
+}
+function showForgotForm(event) {
+    event.preventDefault();
+
+    document.getElementById("forgotForm").style.display = "block";
+}
+
+function resetBuyerPassword() {
+
+    const mobile = document.getElementById("resetMobile").value.trim();
+    const aadhaar = document.getElementById("resetAadhaar").value.trim();
+    const newPassword = document.getElementById("newPassword").value;
+    const confirmPassword = document.getElementById("confirmNewPassword").value;
+
+    const message = document.getElementById("resetMessage");
+
+    const storedBuyer = localStorage.getItem("buyer_" + mobile);
+
+    if (!storedBuyer) {
+        message.innerText = "Mobile number not registered!";
+        return;
+    }
+
+    const buyer = JSON.parse(storedBuyer);
+
+    if (buyer.aadhaarLastFour !== aadhaar) {
+        message.innerText = "Incorrect Aadhaar number!";
+        return;
+    }
+
+    if (newPassword.length < 6) {
+        message.innerText = "Password must contain at least 6 characters!";
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        message.innerText = "Passwords do not match!";
+        return;
+    }
+
+    buyer.password = newPassword;
+
+    localStorage.setItem(
+        "buyer_" + mobile,
+        JSON.stringify(buyer)
+    );
+
+    alert("Password reset successful! Please login.");
+
+    location.reload();
+}
+</script>
+</body>
+</html>

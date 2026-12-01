@@ -1,0 +1,22 @@
+commodity,state,district,reported_average_price_inr_per_kg,min_price_inr_per_kg,max_price_inr_per_kg,modal_price_inr_per_kg,price_date,source_note
+Tomato,Karnataka,Mysuru,35.33,28.67,43.66,35.33,16-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Potato,Karnataka,Mysuru,41.66,37,66.66,41.66,16-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Ridge gourd,Karnataka,Mysuru,30,28,30,30,16-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Seemebadnekai,Karnataka,Mysuru,18,16,18,18,16-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Snake gourd,Karnataka,Mysuru,24,22,24,24,16-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Sweet potato,Karnataka,Mysuru,47.5,46.5,47.5,47.5,16-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Sweet pumpkin,Karnataka,Mysuru,6,5,6,6,16-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Bitter gourd,Karnataka,Davangere,26,9,36,26,20-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Brinjal,Karnataka,Davangere,7.5,5.5,10,7.5,20-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Bunch beans,Karnataka,Davangere,25,10,35,25,20-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Carrot,Karnataka,Davangere,35,10,45,35,20-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Cauliflower,Karnataka,Davangere,21.25,14,25,21.25,20-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Drumstick,Karnataka,Davangere,24,10,35,24,20-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Green avare,Karnataka,Davangere,29,10,36,29,20-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Lime,Karnataka,Davangere,70,25,90,70,20-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Potato,Karnataka,Davangere,12,8,20,12,20-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Sweet potato,Karnataka,Davangere,15,8,24,15,20-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Sweet pumpkin,Karnataka,Davangere,7,5,10,7,20-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Thogrikai,Karnataka,Davangere,35,11,46,35,20-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Thondekai,Karnataka,Davangere,26,10,37,26,20-11-2026,District-level mandi summary; AGMARKNET-derived secondary report
+Tomato,Karnataka,Davangere,14,7,28,14,20-11-2026,District-level mandi summary; AGMARKNET-derived secondary report

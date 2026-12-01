@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer Dashboard | AgriConnect AI</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2>🌱 AgriConnect</h2>
+
+        <a href="buyer.html" class="active">🏠 Dashboard</a>
+        <a href="#browse-crops">🛒 Browse Crops</a>
+        <a href="#my-bids">💰 My Bids</a>
+        <a href="index.html#features">🤖 AI Assistant</a>
+        <a href="index.html">🚪 Logout</a>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard">
+
+        <div class="dashboard-header">
+            <div>
+                <h1>Welcome, Buyer! 🛍️</h1>
+                <p>Discover fresh agricultural products directly from farmers.</p>
+            </div>
+
+            <a href="index.html" class="secondary-btn">Home</a>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <p>Available Crops</p>
+                <h2 id="buyerCropCount">03</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>My Bids</p>
+                <h2>05</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Accepted Bids</p>
+                <h2>02</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Orders</p>
+                <h2>02</h2>
+            </div>
+
+        </div>
+
+        <!-- Marketplace -->
+        <section class="content-card" id="browse-crops">
+
+            <h2>🛒 Explore Agricultural Products</h2>
+
+            <input
+                type="text"
+                id="searchCrop"
+                class="search-bar"
+                placeholder="🔍 Search for crops..."
+            >
+
+            <div class="crop-grid" id="buyerCropGrid">
+
+                <div class="crop-card">
+                    <div class="crop-emoji">🍅</div>
+                    <div class="crop-details">
+                        <h3>Tomatoes</h3>
+                        <p>Farmer: Ravi</p>
+                        <p>Quantity: 500 kg</p>
+                        <p>Location: Shivamogga</p>
+                        <p class="crop-price">₹20 / kg</p>
+                        <button class="primary-btn"
+                                onclick="placeBid('Tomatoes',20)">
+                            Place Bid
+                        </button>
+                    </div>
+                </div>
+
+                <div class="crop-card">
+                    <div class="crop-emoji">🌾</div>
+                    <div class="crop-details">
+                        <h3>Rice</h3>
+                        <p>Farmer: Suresh</p>
+                        <p>Quantity: 200 kg</p>
+                        <p>Location: Shivamogga</p>
+                        <p class="crop-price">₹35 / kg</p>
+                        <button class="primary-btn"
+                                onclick="placeBid('Rice',35)">
+                            Place Bid
+                        </button>
+                    </div>
+                </div>
+
+                <div class="crop-card">
+                    <div class="crop-emoji">🌽</div>
+                    <div class="crop-details">
+                        <h3>Maize</h3>
+                        <p>Farmer: Kumar</p>
+                        <p>Quantity: 300 kg</p>
+                        <p>Location: Davanagere</p>
+                        <p class="crop-price">₹22 / kg</p>
+                        <button class="primary-btn"
+                                onclick="placeBid('Maize',22)">
+                            Place Bid
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- My Bids -->
+        <section class="content-card" id="my-bids">
+            <h2>💰 My Bids</h2>
+            <div id="myBidsList">
+                <p>Your submitted offers will appear here.</p>
+            </div>
+        </section>
+
+    </main>
+</div>
+<!-- Custom Place Bid Modal -->
+<div id="bidModal" class="bid-modal">
+
+    <div class="bid-modal-content">
+
+        <button type="button" class="bid-close"
+            onclick="closeBidModal()">×</button>
+
+        <div class="bid-icon">🌾</div>
+
+        <h2>Place Your Bid</h2>
+        <p class="bid-subtitle">Make an offer to the farmer</p>
+
+        <div class="bid-crop-details">
+            <h3 id="bidCropName">Crop Name</h3>
+            <p>Expected price:
+                <strong id="bidExpectedPrice">₹0/kg</strong>
+            </p>
+            <p>Available quantity:
+                <strong id="bidAvailableQuantity">0 kg</strong>
+            </p>
+        </div>
+
+        <form id="bidForm">
+
+            <label for="bidAmount">Your Bid Price (₹ per kg)</label>
+            <input type="number" id="bidAmount"
+                min="0.01" step="0.01"
+                placeholder="Enter your price"
+                required>
+
+            <label for="bidQuantity">Quantity Required (kg)</label>
+            <input type="number" id="bidQuantity"
+                min="0.01" step="0.01"
+                placeholder="Enter quantity"
+                required>
+
+            <p id="bidError" class="bid-error"></p>
+
+            <button type="submit" class="bid-submit">
+                Submit Bid
+            </button>
+
+            <button type="button" class="bid-cancel"
+                onclick="closeBidModal()">
+                Cancel
+            </button>
+
+        </form>
+
+    </div>
+</div>
+<script src="js/app.js"></script>
+</body>
+</html>

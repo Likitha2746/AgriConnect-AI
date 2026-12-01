@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Dashboard | AgriConnect AI</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2>🌱 AgriConnect</h2>
+
+        <a href="farmer.html" class="active">🏠 Dashboard</a>
+        <a href="farmer-profile.html">👤 My Profile</a>
+        <a href="#my-listings">📦 My Listings</a>
+        <a href="#add-crop">➕ Add Crop</a>
+        <a href="#received-bids">💰 Received Bids</a>
+    </aside>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard">
+
+        <div class="dashboard-header">
+            <div>
+                <h1>Welcome, Farmer! 👨‍🌾</h1>
+                <p>Manage your crops and connect with buyers.</p>
+            </div>
+            <a href="index.html" class="secondary-btn">Home</a>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <p>Active Listings</p>
+                <h2 id="listingCount">05</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Total Bids</p>
+                <h2 id="bidCount">18</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Accepted Offers</p>
+                <h2>03</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Total Sales</p>
+                <h2>₹25,000</h2>
+            </div>
+
+        </div>
+
+        <!-- Add Crop Form -->
+        <section class="content-card" id="add-crop">
+
+            <h2>➕ Add New Crop</h2>
+
+            <form id="cropForm">
+
+                <div class="form-group">
+                    <label>Crop Name</label>
+                    <input type="text" id="cropName"
+                           placeholder="Example: Tomatoes" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Quantity (kg)</label>
+                    <input type="number" id="cropQuantity"
+                           placeholder="Enter quantity" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Quality</label>
+                    <select id="cropQuality" required>
+                        <option value="">Select quality</option>
+                        <option>Premium</option>
+                        <option>Good</option>
+                        <option>Standard</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Expected Price (₹ per kg)</label>
+                    <input type="number" id="cropPrice"
+                           placeholder="Example: 25" min="1" required>
+                </div>
+
+                <div class="form-group">
+    <label>State</label>
+    <input type="text" id="cropState"
+           placeholder="Enter state" required>
+</div>
+
+<div class="form-group">
+    <label>District</label>
+    <input type="text" id="cropDistrict"
+           placeholder="Enter district" required>
+</div>
+
+<div class="form-group">
+    <label>Village / City</label>
+    <input type="text" id="cropVillage"
+           placeholder="Enter village or city" required>
+</div>
+
+<div class="form-group">
+    <label>Pickup Address (Optional)</label>
+    <input type="text" id="cropAddress"
+           placeholder="Enter pickup address">
+</div>
+<div class="form-group">
+    <label>📸 Upload Crop Photos</label>
+    <input type="file" id="cropPhotos"
+           accept="image/*" multiple>
+    <small>You can upload up to 5 photos for each crop listing.</small>
+    <div id="cropPhotoPreview" class="crop-photo-preview"></div>
+</div>
+
+                <button type="submit" class="primary-btn">
+                    Add Crop Listing
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- Crop Listings -->
+        <section class="content-card" id="my-listings">
+
+            <h2>📦 My Crop Listings</h2>
+
+            <div class="crop-grid" id="farmerCropGrid">
+
+                <div class="crop-card">
+                    <div class="crop-emoji">🍅</div>
+                    <div class="crop-details">
+                        <h3>Tomatoes</h3>
+                        <p>Quantity: 500 kg</p>
+                        <p>Quality: Premium</p>
+                        <p>Location: Shivamogga</p>
+                        <p class="crop-price">₹20 / kg</p>
+                        <span class="status">Active</span>
+                    </div>
+                </div>
+
+                <div class="crop-card">
+                    <div class="crop-emoji">🌾</div>
+                    <div class="crop-details">
+                        <h3>Rice</h3>
+                        <p>Quantity: 200 kg</p>
+                        <p>Quality: Good</p>
+                        <p>Location: Shivamogga</p>
+                        <p class="crop-price">₹35 / kg</p>
+                        <span class="status">Active</span>
+                    </div>
+                </div>
+
+                <div class="crop-card">
+                    <div class="crop-emoji">🌽</div>
+                    <div class="crop-details">
+                        <h3>Maize</h3>
+                        <p>Quantity: 300 kg</p>
+                        <p>Quality: Premium</p>
+                        <p>Location: Davanagere</p>
+                        <p class="crop-price">₹22 / kg</p>
+                        <span class="status">Active</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Received Bids -->
+<section class="content-card" id="received-bids">
+
+    <h2>💰 Received Bids</h2>
+
+    <div id="farmerBidsList">
+        <p>Loading received bids...</p>
+    </div>
+
+</section>
+<!-- Edit Crop Popup -->
+<div id="editCropModal" class="bid-modal">
+    <div class="bid-modal-content">
+
+        <h2>✏️ Edit Crop Listing</h2>
+
+        <form id="editCropForm">
+
+            <input type="hidden" id="editCropId">
+
+            <div class="form-group">
+                <label>Crop Name</label>
+                <input type="text" id="editCropName" required>
+            </div>
+
+            <div class="form-group">
+                <label>Quantity (kg)</label>
+                <input type="number" id="editCropQuantity" min="1" required>
+            </div>
+
+            <div class="form-group">
+                <label>Quality</label>
+                <select id="editCropQuality" required>
+                    <option>Premium</option>
+                    <option>Good</option>
+                    <option>Standard</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Expected Price (₹ per kg)</label>
+                <input type="number" id="editCropPrice" min="1" required>
+            </div>
+
+            <div class="form-group">
+                <label>State</label>
+                <input type="text" id="editCropState" required>
+            </div>
+
+            <div class="form-group">
+                <label>District</label>
+                <input type="text" id="editCropDistrict" required>
+            </div>
+
+            <div class="form-group">
+                <label>Village / City</label>
+                <input type="text" id="editCropVillage" required>
+            </div>
+
+            <div class="form-group">
+                <label>Pickup Address</label>
+                <input type="text" id="editCropAddress">
+            </div>
+
+            <div class="form-group">
+                <label>Current Crop Photos</label>
+                <div id="editCurrentPhotos" class="crop-photo-preview"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Add More Photos</label>
+                <input type="file" id="editCropPhotos"
+                       accept="image/*" multiple>
+                <small>You can keep up to 5 photos in total.</small>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="removeOldPhotos">
+                    Replace all existing photos with new ones
+                </label>
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Save Changes
+            </button>
+
+            <button type="button" class="secondary-btn"
+                    onclick="closeEditCropModal()">
+                Cancel
+            </button>
+
+        </form>
+    </div>
+</div>
+    </main>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
