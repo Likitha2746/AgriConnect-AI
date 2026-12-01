@@ -14,13 +14,16 @@
         <h1>👨‍🌾 Farmer Registration</h1>
         <p>Create your AgriConnect AI account</p>
 
-        <form id="registerForm" onsubmit="return registerFarmer(event)">
+        <form id="registerForm" data-role="farmer">
 
             <label>Full Name</label>
             <input type="text" id="name" placeholder="Enter full name" required>
 
             <label>Farmer ID</label>
             <input type="text" id="farmerId" placeholder="Enter Farmer ID" required>
+
+            <label>Email</label>
+            <input type="email" id="email" placeholder="Enter email" autocomplete="email" required>
 
             <label>Mobile Number</label>
             <input type="tel" id="mobile" placeholder="Enter 10-digit mobile number"
@@ -49,53 +52,7 @@
     </div>
 </div>
 
-<script>
-function registerFarmer(event) {
-    event.preventDefault();
-
-    const name = document.getElementById("name").value.trim();
-    const farmerId = document.getElementById("farmerId").value.trim();
-    const mobile = document.getElementById("mobile").value.trim();
-    const password = document.getElementById("password").value;
-    const confirmPassword = document.getElementById("confirmPassword").value;
-    const message = document.getElementById("message");
-
-    if (!/^[0-9]{10}$/.test(mobile)) {
-        message.innerText = "Enter a valid 10-digit mobile number!";
-        return false;
-    }
-
-    if (password.length < 6) {
-        message.innerText = "Password must contain at least 6 characters!";
-        return false;
-    }
-
-    if (password !== confirmPassword) {
-        message.innerText = "Passwords do not match!";
-        return false;
-    }
-
-    if (localStorage.getItem("farmer_" + mobile)) {
-        message.innerText = "Mobile number already registered!";
-        return false;
-    }
-
-    const farmer = {
-        name: name,
-        farmerId: farmerId,
-        mobile: mobile,
-        password: password
-    };
-
-    localStorage.setItem("farmer_" + mobile, JSON.stringify(farmer));
-
-    alert("Farmer registration successful!");
-
-    window.location.href = "farmer-login.html";
-
-    return false;
-}
-</script>
+<script type="module" src="auth.js"></script>
 
 </body>
 </html>

@@ -15,16 +15,15 @@
         <h1>👨‍🌾 Farmer Login</h1>
         <p>Welcome back to AgriConnect AI</p>
 
-        <form onsubmit="return farmerLogin(event)">
+        <form id="loginForm" data-role="farmer">
 
-            <label>Mobile Number</label>
-            <input type="tel" id="mobile"
-                   placeholder="Enter mobile number"
-                   pattern="[0-9]{10}" maxlength="10" required>
+            <label for="email">Email</label>
+            <input type="email" id="email"
+                   placeholder="Enter your email" autocomplete="email" required>
 
-            <label>Password</label>
+            <label for="password">Password</label>
             <input type="password" id="password"
-                   placeholder="Enter password" required>
+                   placeholder="Enter password" autocomplete="current-password" required>
 
             <button type="submit">Login as Farmer</button>
 
@@ -33,35 +32,21 @@
         <p id="message"></p>
 
         <p>
-            <a href="#" onclick="showForgotForm(event)">Forgot Password?</a>
+            <button type="button" id="forgotToggle">Forgot Password?</button>
         </p>
 
-        <div id="forgotForm" style="display:none; margin-top:20px;">
+        <form id="forgotForm" data-role="farmer" hidden>
 
             <h3>Reset Password</h3>
 
-            <label>Mobile Number</label>
-            <input type="tel" id="resetMobile"
-                   placeholder="Enter registered mobile number">
+            <label for="resetEmail">Account email</label>
+            <input type="email" id="resetEmail"
+                   placeholder="Enter your account email" autocomplete="email" required>
 
-            <label>Farmer ID</label>
-            <input type="text" id="resetFarmerId"
-                   placeholder="Enter Farmer ID">
-
-            <label>New Password</label>
-            <input type="password" id="newPassword"
-                   placeholder="Enter new password">
-
-            <label>Confirm New Password</label>
-            <input type="password" id="confirmNewPassword"
-                   placeholder="Confirm new password">
-
-            <button type="button" onclick="resetFarmerPassword()">
-                Reset Password
-            </button>
+            <button type="submit">Send Password Reset Email</button>
 
             <p id="resetMessage"></p>
-        </div>
+        </form>
 
         <p>New farmer? <a href="farmer-register.html">Register here</a></p>
 
@@ -70,84 +55,7 @@
     </div>
 </div>
 
-<script>
-
-function farmerLogin(event) {
-    event.preventDefault();
-
-    const mobile = document.getElementById("mobile").value.trim();
-    const password = document.getElementById("password").value;
-    const message = document.getElementById("message");
-
-    const storedFarmer = localStorage.getItem("farmer_" + mobile);
-
-    if (!storedFarmer) {
-        message.innerText = "Mobile number is not registered!";
-        return false;
-    }
-
-    const farmer = JSON.parse(storedFarmer);
-
-    if (farmer.password === password) {
-
-    localStorage.setItem("loggedInFarmer", mobile);
-
-    alert("Login successful! Welcome " + farmer.name);
-
-    window.location.href = "farmer.html";
-} else {
-        message.innerText = "Incorrect password!";
-    }
-
-    return false;
-}
-
-function showForgotForm(event) {
-    event.preventDefault();
-    document.getElementById("forgotForm").style.display = "block";
-}
-
-function resetFarmerPassword() {
-
-    const mobile = document.getElementById("resetMobile").value.trim();
-    const farmerId = document.getElementById("resetFarmerId").value.trim();
-    const newPassword = document.getElementById("newPassword").value;
-    const confirmPassword = document.getElementById("confirmNewPassword").value;
-    const message = document.getElementById("resetMessage");
-
-    const storedFarmer = localStorage.getItem("farmer_" + mobile);
-
-    if (!storedFarmer) {
-        message.innerText = "Mobile number not registered!";
-        return;
-    }
-
-    const farmer = JSON.parse(storedFarmer);
-
-    if (farmer.farmerId !== farmerId) {
-        message.innerText = "Incorrect Farmer ID!";
-        return;
-    }
-
-    if (newPassword.length < 6) {
-        message.innerText = "Password must contain at least 6 characters!";
-        return;
-    }
-
-    if (newPassword !== confirmPassword) {
-        message.innerText = "Passwords do not match!";
-        return;
-    }
-
-    farmer.password = newPassword;
-
-    localStorage.setItem("farmer_" + mobile, JSON.stringify(farmer));
-
-    alert("Password reset successful! Please login.");
-    window.location.reload();
-}
-
-</script>
+<script type="module" src="auth.js"></script>
 
 </body>
 </html>

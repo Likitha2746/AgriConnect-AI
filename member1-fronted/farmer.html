@@ -19,7 +19,10 @@
         <a href="#my-listings">📦 My Listings</a>
         <a href="#add-crop">➕ Add Crop</a>
         <a href="#received-bids">💰 Received Bids</a>
+        <a href="#market-prices">📊 Market Prices</a>
         <a href="../member3-ai/chatbot/chatbot.html">🤖 AI Assistant</a>
+        <a href="../member4-module/transactions.html">📦 Transactions</a>
+        <button type="button" id="logoutButton" class="secondary-btn">Log out</button>
     </aside>
 
     <!-- Main Dashboard -->
@@ -29,6 +32,7 @@
             <div>
                 <h1>Welcome, Farmer! 👨‍🌾</h1>
                 <p>Manage your crops and connect with buyers.</p>
+                <p id="dashboardMessage" role="status" aria-live="polite"></p>
             </div>
             <a href="index.html" class="secondary-btn">Home</a>
         </div>
@@ -43,12 +47,12 @@
 
             <div class="stat-card">
                 <p>Total Bids</p>
-                <h2 id="bidCount">18</h2>
+                <h2 id="bidCount">0</h2>
             </div>
 
             <div class="stat-card">
                 <p>Accepted Offers</p>
-                <h2>03</h2>
+                <h2 id="acceptedBidCount">0</h2>
             </div>
 
             <div class="stat-card">
@@ -131,6 +135,15 @@
             </form>
 
         </section>
+        <section class="content-card" id="market-prices">
+            <h2>📊 Market Prices</h2>
+            <p>Historical wholesale references from the market dataset.</p>
+            <input id="marketPriceSearch" class="search-bar" type="search"
+                   placeholder="Search crops or districts">
+            <div id="marketPriceContainer" aria-live="polite">
+                <p>Loading market prices...</p>
+            </div>
+        </section>
 
         <!-- Crop Listings -->
         <section class="content-card" id="my-listings">
@@ -139,41 +152,7 @@
 
             <div class="crop-grid" id="farmerCropGrid">
 
-                <div class="crop-card">
-                    <div class="crop-emoji">🍅</div>
-                    <div class="crop-details">
-                        <h3>Tomatoes</h3>
-                        <p>Quantity: 500 kg</p>
-                        <p>Quality: Premium</p>
-                        <p>Location: Shivamogga</p>
-                        <p class="crop-price">₹20 / kg</p>
-                        <span class="status">Active</span>
-                    </div>
-                </div>
-
-                <div class="crop-card">
-                    <div class="crop-emoji">🌾</div>
-                    <div class="crop-details">
-                        <h3>Rice</h3>
-                        <p>Quantity: 200 kg</p>
-                        <p>Quality: Good</p>
-                        <p>Location: Shivamogga</p>
-                        <p class="crop-price">₹35 / kg</p>
-                        <span class="status">Active</span>
-                    </div>
-                </div>
-
-                <div class="crop-card">
-                    <div class="crop-emoji">🌽</div>
-                    <div class="crop-details">
-                        <h3>Maize</h3>
-                        <p>Quantity: 300 kg</p>
-                        <p>Quality: Premium</p>
-                        <p>Location: Davanagere</p>
-                        <p class="crop-price">₹22 / kg</p>
-                        <span class="status">Active</span>
-                    </div>
-                </div>
+                <p>Loading your crop listings...</p>
 
             </div>
 
@@ -277,6 +256,6 @@
     </main>
 </div>
 
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

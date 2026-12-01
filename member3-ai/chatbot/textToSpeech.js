@@ -1,5 +1,10 @@
 
 function speakText(message, language = "en") {
+    if (!window.speechSynthesis ||
+        typeof window.SpeechSynthesisUtterance !== "function") {
+        throw new Error("Speech synthesis is not supported in this browser.");
+    }
+
     window.speechSynthesis.cancel();
 
     const speech = new SpeechSynthesisUtterance(message);

@@ -1,132 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AgriConnect AI - Marketplace</title>
-  <link rel="stylesheet" href="style.css">
+  <meta http-equiv="refresh" content="0; url=../member1-fronted/index.html">
+  <title>AgriConnect AI | Firebase Integration</title>
 </head>
-
 <body>
-
-  <header>
-    <h1>🌱 AgriConnect AI</h1>
-    <p>Connecting Farmers and Buyers Directly</p>
-  </header>
-
-  <nav>
-    <button onclick="showSection('profile')">My Profile</button>
-    <button onclick="showSection('addCrop')">Add Crop</button>
-    <button onclick="showSection('marketplace')">Marketplace</button>
-    <button onclick="showSection('marketPrices')">
-    📊 Market Prices
-  </button>
-  </nav>
-
-  <main>
-
-    <!-- PROFILE SECTION -->
-    <section id="profile" class="section">
-      <h2>My Profile</h2>
-
-      <form id="profileForm">
-        <label>Your Name</label>
-        <input type="text" id="userName"
-          placeholder="Enter your name" required>
-
-        <label>Select Your Role</label>
-        <select id="userRole" required>
-          <option value="farmer">Farmer</option>
-          <option value="buyer">Buyer</option>
-        </select>
-
-        <button type="submit">Save Profile</button>
-      </form>
-
-      <p id="profileMessage"></p>
-    </section>
-
-    <!-- ADD CROP SECTION -->
-    <section id="addCrop" class="section hidden">
-      <h2>List Your Agricultural Product</h2>
-
-      <form id="cropForm">
-
-        <label>Crop Name</label>
-        <input type="text" id="cropName"
-          placeholder="Example: Tomato" required>
-
-        <label>Quantity (kg)</label>
-        <input type="number" id="quantity"
-          min="1" placeholder="Enter quantity" required>
-
-        <label>Expected Price (₹ per kg)</label>
-        <input type="number" id="price"
-          min="0.01" step="0.01"
-          placeholder="Enter expected price" required>
-
-        <label>Crop Quality</label>
-        <select id="quality" required>
-          <option value="">Select quality</option>
-          <option value="Premium">Premium</option>
-          <option value="Good">Good</option>
-          <option value="Average">Average</option>
-        </select>
-        <!-- MARKET PRICES SECTION -->
-  <section id="marketPrices" class="section hidden">
-
-    <h2>📊 Vegetable Market Prices</h2>
-
-    <p>
-      Reference wholesale prices from reported market data.
-      Prices are in ₹ per kg.
-    </p>
-
-    <div id="marketPriceContainer">
-      <p>Loading market prices...</p>
-    </div>
-
-  </section>
-
-        <label>Location</label>
-        <input type="text" id="location"
-          placeholder="Example: Shivamogga" required>
-
-        <label>Additional Description</label>
-        <textarea id="description"
-          placeholder="Describe your crop"></textarea>
-
-        <button type="submit">Publish Crop</button>
-
-      </form>
-
-      <p id="cropMessage"></p>
-    </section>
-
-    <!-- MARKETPLACE SECTION -->
-    <section id="marketplace" class="section hidden">
-
-      <h2>🌾 Available Agricultural Products</h2>
-
-      <input
-        type="text"
-        id="searchInput"
-        placeholder="Search crops..."
-      >
-
-      <div id="cropContainer" class="crop-container">
-        <p>Loading products...</p>
-      </div>
-
-    </section>
-
-  </main>
-
-  <footer>
-    <p>© 2026 AgriConnect AI | Empowering Farmers 🌱</p>
-  </footer>
-
-  <script type="module" src="/script.js"></script>
+  <p>Firebase-backed profiles, crop listings, bids, and market prices are available in the
+    <a href="../member1-fronted/index.html">AgriConnect application</a>.</p>
 </body>
 </html>

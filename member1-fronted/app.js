@@ -1,1015 +1,672 @@
-// =====================================
-// AGRICONNECT AI - FRONTEND JAVASCRIPT
-// =====================================
-
-// Sample crop data
-const defaultCrops = [
-    {
-        id: 1,
-        name: "Tomatoes",
-        quantity: 500,
-        quality: "Premium",
-        price: 20,
-        location: "Shivamogga",
-        farmer: "Ravi",
-        emoji: "🍅"
-    },
-    {
-        id: 2,
-        name: "Rice",
-        quantity: 200,
-        quality: "Good",
-        price: 35,
-        location: "Shivamogga",
-        farmer: "Suresh",
-        emoji: "🌾"
-    },
-    {
-        id: 3,
-        name: "Maize",
-        quantity: 300,
-        quality: "Premium",
-        price: 22,
-        location: "Davanagere",
-        farmer: "Kumar",
-        emoji: "🌽"
-    }
-];
-
-// Read saved crops or create sample data
-function getCrops() {
-    const saved = localStorage.getItem("agriCrops");
-
-    if (saved) {
-        return JSON.parse(saved);
-    }
-
-    localStorage.setItem(
-        "agriCrops",
-        JSON.stringify(defaultCrops)
-    );
-
-    return defaultCrops;
-}
-
-// Save crops
-function saveCrops(crops) {
-    localStorage.setItem(
-        "agriCrops",
-        JSON.stringify(crops)
-    );
-}
-
-// Choose an emoji for a crop
-function getCropEmoji(name) {
-    const crop = name.toLowerCase();
-
-    if (crop.includes("tomato")) return "🍅";
-    if (crop.includes("rice")) return "🌾";
-    if (crop.includes("maize")) return "🌽";
-    if (crop.includes("potato")) return "🥔";
-    if (crop.includes("onion")) return "🧅";
-    if (crop.includes("apple")) return "🍎";
-    if (crop.includes("mango")) return "🥭";
-
-    return "🌱";
-}
-
-// Display farmer's crop listings
-function displayFarmerCrops() {
-    const grid = document.getElementById("farmerCropGrid");
-
-    if (!grid) return;
-
-    const crops = getCrops();
-
-    const farmerMobile = localStorage.getItem("loggedInFarmer");
-
-    // Show only this farmer's listings
-    const farmerCrops = crops.filter(crop =>
-        crop.farmerMobile === farmerMobile
-    );
-
-    grid.innerHTML = "";
-
-    if (farmerCrops.length === 0) {
-        grid.innerHTML = "<p>You haven't listed any crops yet.</p>";
-    }
-
-    farmerCrops.forEach(crop => {
-        grid.innerHTML += `
-            <div class="crop-card">
-
-                ${
-                    crop.photos && crop.photos.length > 0
-                    ? `
-                        <div class="crop-listing-photos">
-                            ${crop.photos.map((photo, index) => `
-                                <img
-                                    src="${photo}"
-                                    alt="${crop.name} photo ${index + 1}"
-                                    class="crop-listing-photo"
-                                >
-                            `).join("")}
-                        </div>
-                    `
-                    : `
-                        <div class="crop-emoji">
-                            ${crop.emoji}
-                        </div>
-                    `
-                }
-
-                <div class="crop-details">
-
-                    <h3>${crop.name}</h3>
-
-                    <p>Quantity: ${crop.quantity} kg</p>
-
-                    <p>Quality: ${crop.quality}</p>
-
-                    <p>Location: ${crop.location}</p>
-
-                    <p class="crop-price">
-                        ₹${crop.price} / kg
-                    </p>
-
-                    <span class="status">Active</span>
-                    <button class="secondary-btn"
-    onclick="editCrop(${crop.id})">
-    ✏️ Edit Crop
-</button>
-
-                </div>
-            </div>
-        `;
-    });
-
-    const count = document.getElementById("listingCount");
-
-    if (count) {
-        count.textContent = farmerCrops.length;
-    }
-}
-function displayFarmerBids() {
-
-    const bidsContainer = document.getElementById("farmerBidsList");
-
-    if (!bidsContainer) return;
-
-    const farmerMobile = localStorage.getItem("loggedInFarmer");
-
-    if (!farmerMobile) {
-        bidsContainer.innerHTML = "<p>Please login to view bids.</p>";
-        return;
-    }
-
-    const bids = JSON.parse(
-        localStorage.getItem("agriBids") || "[]"
-    );
-
-    const farmerBids = bids.filter(
-        bid => bid.farmerMobile === farmerMobile
-    );
-
-    if (farmerBids.length === 0) {
-        bidsContainer.innerHTML = `
-            <p>No bids received yet.</p>
-        `;
-        return;
-    }
-
-    bidsContainer.innerHTML = "";
-
-    farmerBids.forEach(bid => {
-
-        const card = document.createElement("div");
-        card.className = "crop-card";
-
-        const title = document.createElement("h3");
-        title.textContent = "🌾 " + bid.cropName;
-
-        const price = document.createElement("p");
-        price.textContent = "Buyer Offer: ₹" + bid.amount + " / kg";
-
-        const quantity = document.createElement("p");
-        quantity.textContent = "Requested Quantity: " + bid.quantity + " kg";
-
-        const status = document.createElement("p");
-        status.textContent = "Status: " + (bid.status || "Pending");
-
-        card.appendChild(title);
-        card.appendChild(price);
-        card.appendChild(quantity);
-        card.appendChild(status);
-
-        if (!bid.status || bid.status === "Pending") {
-
-            const acceptBtn = document.createElement("button");
-            acceptBtn.textContent = "✓ Accept Bid";
-            acceptBtn.className = "primary-btn";
-
-            acceptBtn.onclick = function() {
-                updateBidStatus(bid.id, "Accepted");
-            };
-
-            const rejectBtn = document.createElement("button");
-            rejectBtn.textContent = "✕ Reject Bid";
-            rejectBtn.className = "secondary-btn";
-
-            rejectBtn.onclick = function() {
-                updateBidStatus(bid.id, "Rejected");
-            };
-
-            card.appendChild(acceptBtn);
-            card.appendChild(rejectBtn);
-        }
-
-        bidsContainer.appendChild(card);
-    });
-}
-function updateBidStatus(bidId, newStatus) {
-
-    const farmerMobile = localStorage.getItem("loggedInFarmer");
-
-    const bids = JSON.parse(
-        localStorage.getItem("agriBids") || "[]"
-    );
-
-    const bid = bids.find(item => item.id === bidId);
-
-    if (!bid || bid.farmerMobile !== farmerMobile) {
-        alert("Bid not found or access denied.");
-        return;
-    }
-
-    if (bid.status !== "Pending") {
-        alert("This bid has already been processed.");
-        return;
-    }
-
-    const confirmation = confirm(
-        "Are you sure you want to " +
-        newStatus.toLowerCase() + " this bid?"
-    );
-
-    if (!confirmation) return;
-
-    bid.status = newStatus;
-
-    localStorage.setItem(
-        "agriBids",
-        JSON.stringify(bids)
-    );
-
-    displayFarmerBids();
-}
-
-// Compress crop photos before saving
-function compressCropPhoto(file) {
-    return new Promise((resolve, reject) => {
-
-        const reader = new FileReader();
-
-        reader.onload = function(event) {
-
-            const img = new Image();
-
-            img.onload = function() {
-
-                const canvas = document.createElement("canvas");
-
-                const maxSize = 1000;
-
-                let width = img.width;
-                let height = img.height;
-
-                if (width > maxSize || height > maxSize) {
-                    const ratio = Math.min(
-                        maxSize / width,
-                        maxSize / height
-                    );
-
-                    width *= ratio;
-                    height *= ratio;
-                }
-
-                canvas.width = width;
-                canvas.height = height;
-
-                const ctx = canvas.getContext("2d");
-                ctx.drawImage(img, 0, 0, width, height);
-
-                resolve(
-                    canvas.toDataURL("image/jpeg", 0.7)
-                );
-            };
-
-            img.onerror = reject;
-            img.src = event.target.result;
-        };
-
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-    });
-}
-
-
-// Add new crop
+import { onAuthStateChanged, signOut } from "../member2-backend/auth-service.js";
+import { auth, firebaseConfigured } from "../member2-backend/firebase.js";
+import {
+  createBid,
+  createCrop,
+  getFarmerProfile,
+  getUserProfile,
+  setBidStatus,
+  subscribeCrops,
+  subscribeUserBids,
+  updateCrop,
+  uploadImage
+} from "../member2-backend/firestore-service.js";
+import { mountMarketPrices } from "./market-prices.js";
+
+const isFarmerDashboard = Boolean(document.getElementById("farmerCropGrid"));
+const role = isFarmerDashboard ? "farmer" : "buyer";
+const cropsGrid = document.getElementById(
+  isFarmerDashboard ? "farmerCropGrid" : "buyerCropGrid"
+);
+const dashboardMessage = document.getElementById("dashboardMessage");
 const cropForm = document.getElementById("cropForm");
+const bidForm = document.getElementById("bidForm");
+const editCropForm = document.getElementById("editCropForm");
+let currentUser = null;
+let currentProfile = null;
+let crops = [];
+let bids = [];
+let selectedCrop = null;
+let unsubscribeCrops = null;
+let unsubscribeBids = null;
+
+function showMessage(message, isError = false, target = dashboardMessage) {
+  if (!target) return;
+  target.textContent = message;
+  target.classList.toggle("form-error", isError);
+  target.classList.toggle("form-success", !isError);
+}
+
+function setButtonBusy(button, busy, busyText, idleText) {
+  if (!button) return;
+  button.disabled = busy;
+  button.textContent = busy ? busyText : idleText;
+}
+
+function createTextElement(tag, text, className) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (className) element.className = className;
+  return element;
+}
+
+function formatPrice(value) {
+  const price = Number(value);
+  return Number.isFinite(price) ? `₹${price.toFixed(2)}` : "—";
+}
+
+function handleDataError(error) {
+  console.error("Could not load AgriConnect data:", error);
+  showMessage(
+    "Could not load data from Firebase. Check your connection and Firestore rules.",
+    true
+  );
+}
+
+function renderFarmerCrops() {
+  if (!cropsGrid) return;
+  const farmerCrops = crops.filter(
+    (crop) => crop.farmerUid === currentUser?.uid && crop.active !== false
+  );
+  cropsGrid.replaceChildren();
+
+  if (farmerCrops.length === 0) {
+    cropsGrid.append(createTextElement("p", "You haven't listed any crops yet."));
+  }
+
+  for (const crop of farmerCrops) {
+    const card = document.createElement("article");
+    card.className = "crop-card";
+    if (crop.photos?.length) {
+      const photoList = document.createElement("div");
+      photoList.className = "crop-listing-photos";
+      crop.photos.forEach((url, index) => {
+        const image = document.createElement("img");
+        image.src = url;
+        image.alt = `${crop.name} photo ${index + 1}`;
+        image.loading = "lazy";
+        image.className = "crop-listing-photo";
+        photoList.append(image);
+      });
+      card.append(photoList);
+    } else {
+      card.append(createTextElement("div", crop.emoji || "🌱", "crop-emoji"));
+    }
+
+    const details = document.createElement("div");
+    details.className = "crop-details";
+    details.append(
+      createTextElement("h3", crop.name),
+      createTextElement("p", `Quantity: ${crop.quantity} kg`),
+      createTextElement("p", `Quality: ${crop.quality}`),
+      createTextElement("p", `Location: ${crop.location}`),
+      createTextElement("p", `${formatPrice(crop.price)} / kg`, "crop-price"),
+      createTextElement("span", "Active", "status")
+    );
+    const editButton = createTextElement("button", "✏️ Edit Crop", "secondary-btn");
+    editButton.type = "button";
+    editButton.dataset.editCrop = crop.id;
+    details.append(editButton);
+    card.append(details);
+    cropsGrid.append(card);
+  }
+
+  const count = document.getElementById("listingCount");
+  if (count) count.textContent = String(farmerCrops.length);
+}
+
+function renderBuyerCrops(searchText = "") {
+  if (!cropsGrid) return;
+  const term = searchText.trim().toLowerCase();
+  const available = crops.filter(
+    (crop) => crop.active !== false &&
+      crop.farmerUid !== currentUser?.uid &&
+      String(crop.name || "").toLowerCase().includes(term)
+  );
+  cropsGrid.replaceChildren();
+
+  if (available.length === 0) {
+    cropsGrid.append(createTextElement("p", "No matching crops are available."));
+  }
+
+  for (const crop of available) {
+    const card = document.createElement("article");
+    card.className = "crop-card";
+    if (crop.photos?.length) {
+      const image = document.createElement("img");
+      image.src = crop.photos[0];
+      image.alt = `${crop.name} photo`;
+      image.loading = "lazy";
+      image.className = "crop-listing-photo";
+      card.append(image);
+    } else {
+      card.append(createTextElement("div", crop.emoji || "🌱", "crop-emoji"));
+    }
+
+    const details = document.createElement("div");
+    details.className = "crop-details";
+    details.append(
+      createTextElement("h3", crop.name),
+      createTextElement("p", `Farmer: ${crop.farmerName || "Farmer"}`)
+    );
+    const profileButton = createTextElement(
+      "button",
+      "👤 View Farmer Profile",
+      "secondary-btn"
+    );
+    profileButton.type = "button";
+    profileButton.dataset.farmerProfile = crop.farmerUid;
+    details.append(profileButton);
+    details.append(
+      createTextElement("p", `Quantity: ${crop.quantity} kg`),
+      createTextElement("p", `📍 ${crop.location || "Location not specified"}`),
+      createTextElement("p", `Pickup Address: ${crop.address || "Contact farmer"}`),
+      createTextElement("p", `Quality: ${crop.quality || "Not specified"}`),
+      createTextElement("p", `${formatPrice(crop.price)} / kg`, "crop-price")
+    );
+    const bidButton = createTextElement("button", "Place Bid", "primary-btn");
+    bidButton.type = "button";
+    bidButton.dataset.placeBid = crop.id;
+    details.append(bidButton);
+    card.append(details);
+    cropsGrid.append(card);
+  }
+
+  const count = document.getElementById("buyerCropCount");
+  if (count) count.textContent = String(available.length);
+}
+
+function renderBuyerBids() {
+  const list = document.getElementById("myBidsList");
+  if (!list) return;
+  list.replaceChildren();
+
+  if (bids.length === 0) {
+    list.append(createTextElement("p", "No bids placed yet."));
+    return;
+  }
+
+  for (const bid of bids) {
+    const card = document.createElement("article");
+    card.className = "content-card buyer-bid-card";
+    card.append(
+      createTextElement("h3", `🌾 ${bid.cropName}`),
+      createTextElement("p", `Bid Price: ${formatPrice(bid.amount)} / kg`),
+      createTextElement("p", `Quantity: ${bid.quantity} kg`),
+      createTextElement("p", `Status: ${bid.status || "Pending"}`)
+    );
+    list.append(card);
+  }
+}
+
+function renderFarmerBids() {
+  const list = document.getElementById("farmerBidsList");
+  if (!list) return;
+  list.replaceChildren();
+
+  if (bids.length === 0) {
+    list.append(createTextElement("p", "No bids received yet."));
+    return;
+  }
+
+  for (const bid of bids) {
+    const card = document.createElement("article");
+    card.className = "crop-card";
+    card.append(
+      createTextElement("h3", `🌾 ${bid.cropName}`),
+      createTextElement("p", `Buyer Offer: ${formatPrice(bid.amount)} / kg`),
+      createTextElement("p", `Requested Quantity: ${bid.quantity} kg`),
+      createTextElement("p", `Status: ${bid.status || "Pending"}`)
+    );
+
+    if (bid.status === "Pending") {
+      for (const [status, label, className] of [
+        ["Accepted", "✓ Accept Bid", "primary-btn"],
+        ["Rejected", "✕ Reject Bid", "secondary-btn"]
+      ]) {
+        const button = createTextElement("button", label, className);
+        button.type = "button";
+        button.dataset.bidStatus = status;
+        button.dataset.bidId = bid.id;
+        card.append(button);
+      }
+    }
+    list.append(card);
+  }
+}
+
+function renderStats() {
+  if (role === "farmer") {
+    const acceptedCount = bids.filter((bid) => bid.status === "Accepted").length;
+    const total = document.getElementById("bidCount");
+    const accepted = document.getElementById("acceptedBidCount");
+    if (total) total.textContent = String(bids.length);
+    if (accepted) accepted.textContent = String(acceptedCount);
+    return;
+  }
+
+  const acceptedCount = bids.filter((bid) => bid.status === "Accepted").length;
+  const completedCount = bids.filter((bid) => bid.status === "Completed").length;
+  const total = document.getElementById("buyerBidCount");
+  const accepted = document.getElementById("buyerAcceptedCount");
+  const completed = document.getElementById("buyerCompletedCount");
+  if (total) total.textContent = String(bids.length);
+  if (accepted) accepted.textContent = String(acceptedCount);
+  if (completed) completed.textContent = String(completedCount);
+}
+
+function renderAll() {
+  if (role === "farmer") {
+    renderFarmerCrops();
+    renderFarmerBids();
+  } else {
+    renderBuyerCrops(document.getElementById("searchCrop")?.value || "");
+    renderBuyerBids();
+  }
+  renderStats();
+}
+
+function compressCropPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read the selected photo."));
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = () => reject(new Error("The selected photo could not be decoded."));
+      image.onload = () => {
+        const maxSize = 1000;
+        const ratio = Math.min(1, maxSize / Math.max(image.width, image.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(image.width * ratio);
+        canvas.height = Math.round(image.height * ratio);
+        const context = canvas.getContext("2d");
+        if (!context) {
+          reject(new Error("Photo processing is not available in this browser."));
+          return;
+        }
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob((blob) => {
+          if (blob) resolve(blob);
+          else reject(new Error("The selected photo could not be compressed."));
+        }, "image/jpeg", 0.75);
+      };
+      image.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadPhotos(files, category, uid) {
+  if (files.length > 5) throw new Error("You can upload a maximum of five photos.");
+  if (files.some((file) => !file.type.startsWith("image/"))) {
+    throw new Error("Please choose image files only.");
+  }
+
+  const urls = [];
+  for (const file of files) {
+    const compressed = await compressCropPhoto(file);
+    urls.push(await uploadImage(uid, category, compressed));
+  }
+  return urls;
+}
 
 if (cropForm) {
+  cropForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = cropForm.querySelector('button[type="submit"]');
+    const message = document.getElementById("cropMessage");
+    setButtonBusy(button, true, "Saving listing...", "Add Crop Listing");
+    showMessage("", false, message);
 
-    cropForm.addEventListener("submit", async function(event) {
+    try {
+      const files = Array.from(document.getElementById("cropPhotos").files);
+      const photos = await uploadPhotos(files, "crop-photos", currentUser.uid);
+      const village = document.getElementById("cropVillage").value.trim();
+      const district = document.getElementById("cropDistrict").value.trim();
+      const state = document.getElementById("cropState").value.trim();
 
-        event.preventDefault();
+      await createCrop({
+        name: document.getElementById("cropName").value.trim(),
+        quantity: Number(document.getElementById("cropQuantity").value),
+        quality: document.getElementById("cropQuality").value,
+        price: Number(document.getElementById("cropPrice").value),
+        state,
+        district,
+        village,
+        address: document.getElementById("cropAddress").value.trim(),
+        location: [village, district, state].filter(Boolean).join(", "),
+        farmerUid: currentUser.uid,
+        farmerName: currentProfile.name,
+        emoji: getCropEmoji(document.getElementById("cropName").value),
+        photos
+      });
 
-        const name = document.getElementById("cropName").value.trim();
-
-        const quantity = Number(
-            document.getElementById("cropQuantity").value
-        );
-
-        const quality = document.getElementById("cropQuality").value;
-
-        const price = Number(
-            document.getElementById("cropPrice").value
-        );
-
-        const state = document.getElementById("cropState").value.trim();
-        const district = document.getElementById("cropDistrict").value.trim();
-        const village = document.getElementById("cropVillage").value.trim();
-        const address = document.getElementById("cropAddress").value.trim();
-
-        const photoInput = document.getElementById("cropPhotos");
-        const photoFiles = photoInput ? Array.from(photoInput.files) : [];
-
-        const location = `${village}, ${district}, ${state}`;
-
-        if (
-            !name || !state || !district || !village ||
-            quantity <= 0 || price <= 0
-        ) {
-            alert("Please enter valid crop details.");
-            return;
-        }
-
-        if (photoFiles.length > 5) {
-            alert("You can upload a maximum of 5 crop photos.");
-            return;
-        }
-
-        if (photoFiles.some(file => !file.type.startsWith("image/"))) {
-            alert("Please select image files only.");
-            return;
-        }
-
-        const submitButton = cropForm.querySelector(
-            'button[type="submit"]'
-        );
-
-        try {
-
-            if (submitButton) {
-                submitButton.disabled = true;
-                submitButton.textContent = "Uploading Photos...";
-            }
-
-            // Compress and convert photos
-            const photos = await Promise.all(
-                photoFiles.map(file => compressCropPhoto(file))
-            );
-
-            const crops = getCrops();
-
-            const farmerMobile = localStorage.getItem("loggedInFarmer");
-
-            const farmerData = farmerMobile
-                ? JSON.parse(
-                    localStorage.getItem("farmer_" + farmerMobile) || "null"
-                )
-                : null;
-
-            const newCrop = {
-                id: Date.now(),
-                name: name,
-                quantity: quantity,
-                quality: quality,
-                price: price,
-                state: state,
-                district: district,
-                village: village,
-                address: address,
-                location: location,
-                farmer: farmerData ? farmerData.name : "Demo Farmer",
-                farmerMobile: farmerMobile,
-                emoji: getCropEmoji(name),
-                photos: photos
-            };
-
-            crops.push(newCrop);
-
-            saveCrops(crops);
-
-            alert("Your crop has been listed successfully!");
-
-            cropForm.reset();
-
-            const preview = document.getElementById("cropPhotoPreview");
-            if (preview) preview.innerHTML = "";
-
-            displayFarmerCrops();
-            displayBuyerCrops();
-
-        } catch (error) {
-
-            console.error("Crop upload error:", error);
-
-            alert(
-                "Unable to save this listing. Try selecting fewer or smaller photos."
-            );
-
-        } finally {
-
-            if (submitButton) {
-                submitButton.disabled = false;
-                submitButton.textContent = "Add Crop Listing";
-            }
-        }
-    });
-}
-
-// Display crops in buyer marketplace
-function displayBuyerCrops(searchText = "") {
-
-    const grid = document.getElementById("buyerCropGrid");
-
-    if (!grid) return;
-
-    const crops = getCrops();
-
-    const filteredCrops = crops.filter(crop =>
-        crop.name.toLowerCase().includes(searchText.toLowerCase())
-    );
-
-    grid.innerHTML = "";
-
-    if (filteredCrops.length === 0) {
-        grid.innerHTML = "<p>No matching crops found.</p>";
-        return;
+      cropForm.reset();
+      const preview = document.getElementById("cropPhotoPreview");
+      if (preview) preview.replaceChildren();
+      showMessage("Crop listing saved to the marketplace.", false, message);
+    } catch (error) {
+      console.error("Crop listing error:", error);
+      showMessage(error.message || "Unable to save this listing.", true, message);
+    } finally {
+      setButtonBusy(button, false, "Saving listing...", "Add Crop Listing");
     }
-
-    filteredCrops.forEach(crop => {
-
-        grid.innerHTML += `
-            <div class="crop-card">
-
-                ${crop.photos && crop.photos.length > 0 ? `
-    <div class="crop-listing-photos">
-        ${crop.photos.map((photo, index) => `
-            <img
-                src="${photo}"
-                alt="${crop.name} photo ${index + 1}"
-                class="crop-listing-photo"
-            >
-        `).join("")}
-    </div>
-` : `
-    <div class="crop-emoji">
-        ${crop.emoji}
-    </div>
-`}
-
-                <div class="crop-details">
-
-                    <h3>${crop.name}</h3>
-
-                    <p>Farmer: ${crop.farmer}</p>
-                    ${crop.farmerMobile ? `
-                        <button class="secondary-btn"
-                            onclick="viewFarmerProfile('${crop.farmerMobile}')">
-                        👤 View Farmer Profile
-                    </button>
-                ` : `
-                    <p>Farmer profile not linked</p>
-                `}
-
-                    <p>Quantity: ${crop.quantity} kg</p>
-
-                    <p>📍 ${crop.location}</p>
-                    <p>Pickup Address: ${crop.address || "Contact farmer"}</p>
-
-                    <p>Quality: ${crop.quality}</p>
-
-                    <p class="crop-price">
-                        ₹${crop.price} / kg
-                    </p>
-
-                    <button
-                        class="primary-btn"
-                        onclick="placeBid(${crop.id})">
-                        Place Bid
-                    </button>
-
-                </div>
-            </div>
-        `;
-    });
-
-    const count = document.getElementById("buyerCropCount");
-
-    if (count) {
-        count.textContent = crops.length;
-    }
+  });
 }
 
-// Search crops
-const searchInput = document.getElementById("searchCrop");
-
-if (searchInput) {
-    searchInput.addEventListener("input", function() {
-        displayBuyerCrops(this.value);
-    });
+function getCropEmoji(name) {
+  const crop = name.toLowerCase();
+  if (crop.includes("tomato")) return "🍅";
+  if (crop.includes("rice")) return "🌾";
+  if (crop.includes("maize")) return "🌽";
+  if (crop.includes("potato")) return "🥔";
+  if (crop.includes("onion")) return "🧅";
+  if (crop.includes("apple")) return "🍎";
+  if (crop.includes("mango")) return "🥭";
+  return "🌱";
 }
 
-let selectedBidCrop = null;
-
-function placeBid(cropId) {
-
-    const crops = getCrops();
-
-    const crop = crops.find(item => item.id === cropId);
-
-    if (!crop) return;
-
-    selectedBidCrop = crop;
-
-    document.getElementById("bidCropName").innerText =
-        crop.name;
-
-    document.getElementById("bidExpectedPrice").innerText =
-        "₹" + crop.price + "/kg";
-
-    document.getElementById("bidAvailableQuantity").innerText =
-        crop.quantity + " kg";
-
-    document.getElementById("bidAmount").value = "";
-
-    document.getElementById("bidQuantity").value = "";
-
-    document.getElementById("bidQuantity").max = crop.quantity;
-
-    document.getElementById("bidError").innerText = "";
-
-    document.getElementById("bidModal").style.display = "flex";
+function openBidModal(cropId) {
+  selectedCrop = crops.find((crop) => crop.id === cropId);
+  if (!selectedCrop) {
+    showMessage("That crop listing is no longer available.", true);
+    return;
+  }
+  document.getElementById("bidCropName").textContent = selectedCrop.name;
+  document.getElementById("bidExpectedPrice").textContent =
+    `${formatPrice(selectedCrop.price)}/kg`;
+  document.getElementById("bidAvailableQuantity").textContent =
+    `${selectedCrop.quantity} kg`;
+  document.getElementById("bidAmount").value = "";
+  document.getElementById("bidQuantity").value = "";
+  document.getElementById("bidQuantity").max = selectedCrop.quantity;
+  document.getElementById("bidError").textContent = "";
+  document.getElementById("bidModal").style.display = "flex";
 }
 
 function closeBidModal() {
-
-    document.getElementById("bidModal").style.display = "none";
-
-    selectedBidCrop = null;
+  const modal = document.getElementById("bidModal");
+  if (modal) modal.style.display = "none";
+  selectedCrop = null;
 }
 
-// Handle bid submission
-const bidForm = document.getElementById("bidForm");
+function closeFarmerProfile() {
+  const modal = document.getElementById("farmerProfileModal");
+  if (modal) modal.style.display = "none";
+}
 
-if (bidForm) {
-    bidForm.addEventListener(
-    "submit",
-    function(event) {
+async function viewFarmerProfile(uid) {
+  const modal = document.getElementById("farmerProfileModal");
+  const content = document.getElementById("farmerProfileContent");
+  content.replaceChildren(createTextElement("p", "Loading farmer profile..."));
+  modal.style.display = "flex";
 
-        event.preventDefault();
-
-        if (!selectedBidCrop) return;
-
-        const amount = Number(
-            document.getElementById("bidAmount").value
-        );
-
-        const quantity = Number(
-            document.getElementById("bidQuantity").value
-        );
-
-        const crop = selectedBidCrop;
-
-        if (!Number.isFinite(amount) || amount <= 0) {
-            document.getElementById("bidError").innerText =
-                "Please enter a valid bid price.";
-            return;
-        }
-
-        if (
-            !Number.isFinite(quantity) ||
-            quantity <= 0 ||
-            quantity > Number(crop.quantity)
-        ) {
-            document.getElementById("bidError").innerText =
-                "Enter a valid quantity within the available stock.";
-            return;
-        }
-
-        const bids = JSON.parse(
-            localStorage.getItem("agriBids") || "[]"
-        );
-
-        bids.push({
-            id: Date.now(),
-            cropId: crop.id,
-            cropName: crop.name,
-            amount: amount,
-            quantity: quantity,
-            farmerMobile: crop.farmerMobile || null,
-            farmerName: crop.farmer || "Unknown Farmer",
-            status: "Pending"
-        });
-
-        localStorage.setItem(
-            "agriBids",
-            JSON.stringify(bids)
-        );
-
-        closeBidModal();
-
-        alert("Your bid has been submitted successfully!");
-
-        displayMyBids();
+  try {
+    const profile = await getFarmerProfile(uid);
+    content.replaceChildren();
+    if (!profile) {
+      content.append(createTextElement("p", "Farmer profile is not available yet."));
+      return;
     }
-);
-}
 
-// Display buyer's bids
-function displayMyBids() {
-
-    const list = document.getElementById("myBidsList");
-
-    if (!list) return;
-
-    const bids = JSON.parse(
-        localStorage.getItem("agriBids") || "[]"
+    content.append(
+      createTextElement("h3", profile.name || "Farmer"),
+      createTextElement("p", `Farmer ID: ${profile.farmerId || "Not provided"}`),
+      createTextElement("h4", "About the Farmer"),
+      createTextElement("p", profile.about || "No description provided."),
+      createTextElement("h4", "Farming Methods"),
+      createTextElement("p", profile.methods || "Not provided."),
+      createTextElement("h4", "Fertilizers and Inputs"),
+      createTextElement("p", profile.inputs || "Not provided."),
+      createTextElement("h4", "Contact"),
+      createTextElement("p", profile.contact || "Not provided.")
     );
-
-    if (bids.length === 0) {
-        list.innerHTML = "<p>No bids placed yet.</p>";
-        return;
+    if (profile.photos?.length) {
+      const photos = document.createElement("div");
+      photos.className = "crop-photo-preview";
+      profile.photos.forEach((url, index) => {
+        const image = document.createElement("img");
+        image.src = url;
+        image.alt = `Farm photo ${index + 1}`;
+        image.loading = "lazy";
+        photos.append(image);
+      });
+      content.append(createTextElement("h4", "Farm Photos"), photos);
     }
-
-    list.innerHTML = bids.map(bid => {
-
-        const status = bid.status || "Pending";
-
-        let statusClass = "pending";
-
-        if (status === "Accepted") {
-            statusClass = "accepted";
-        } else if (status === "Rejected") {
-            statusClass = "rejected";
-        }
-
-        return `
-            <div class="content-card buyer-bid-card">
-
-                <h3>🌾 ${bid.cropName}</h3>
-
-                <p>Bid Price: ₹${bid.amount} / kg</p>
-
-                <p>Quantity: ${bid.quantity} kg</p>
-
-                <div class="bid-status ${statusClass}">
-                    ${status === "Accepted" ? "✓ " : ""}
-                    ${status === "Rejected" ? "✕ " : ""}
-                    ${status}
-                </div>
-
-                ${
-                    status === "Accepted"
-                    ? "<p>🎉 The farmer has accepted your offer!</p>"
-                    : status === "Rejected"
-                    ? "<p>The farmer has declined your offer.</p>"
-                    : "<p>Waiting for the farmer's response...</p>"
-                }
-
-            </div>
-        `;
-    }).join("");
-}
-
-// Run the functions when the page loads
-displayFarmerCrops();
-displayBuyerCrops();
-displayMyBids();
-displayFarmerBids();
-function farmerLogin(event) {
-    event.preventDefault();
-
-    const phone = document.getElementById("farmerPhone").value;
-    const password = document.getElementById("farmerPassword").value;
-
-    if (phone.trim() && password.trim()) {
-        // Demo-only login. Replace with Firebase authentication later.
-        localStorage.setItem("loggedInUser", "farmer");
-        window.location.href = "farmer.html";
-    }
-}
-
-function buyerLogin(event) {
-    event.preventDefault();
-
-    const email = document.getElementById("buyerEmail").value;
-    const password = document.getElementById("buyerPassword").value;
-
-    if (email.trim() && password.trim()) {
-        // Demo-only login. Replace with Firebase authentication later.
-        localStorage.setItem("loggedInUser", "buyer");
-        window.location.href = "buyer.html";
-    }
-}
-function viewFarmerProfile(mobile) {
-
-    const farmerData = JSON.parse(
-        localStorage.getItem("farmer_" + mobile) || "null"
+  } catch (error) {
+    console.error("Farmer profile error:", error);
+    content.replaceChildren(
+      createTextElement("p", "Could not load this farmer profile.")
     );
-
-    const profile = JSON.parse(
-        localStorage.getItem("farmerProfile_" + mobile) || "null"
-    );
-
-    if (!farmerData || !profile) {
-        alert("Farmer profile is not available yet.");
-        return;
-    }
-
-    const profileWindow = window.open("", "_blank");
-
-    if (!profileWindow) {
-        alert("Please allow pop-ups to view the farmer profile.");
-        return;
-    }
-
-    profileWindow.document.write(`
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <title>Farmer Profile | AgriConnect AI</title>
-            <style>
-                body {
-                    font-family: Arial, sans-serif;
-                    background: #f8faf7;
-                    color: #263b2d;
-                    padding: 30px;
-                }
-
-                .profile-card {
-                    max-width: 600px;
-                    margin: 30px auto;
-                    background: white;
-                    padding: 30px;
-                    border-radius: 15px;
-                    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-                }
-
-                h1 {
-                    color: #246b45;
-                }
-
-                h3 {
-                    color: #246b45;
-                    margin-top: 25px;
-                }
-
-                .contact {
-                    background: #eaf3e8;
-                    padding: 15px;
-                    border-radius: 8px;
-                }
-                .farm-photos {
-                    display: flex;
-                    flex-wrap: wrap;
-                    gap: 12px;
-                    margin-top: 15px;
-                }
-
-                .farm-photos img {
-                    width: 150px;
-                    height: 130px;
-                    object-fit: cover;
-                    border-radius: 10px;
-                    border: 2px solid #eaf3e8;
-                }
-            </style>
-        </head>
-
-        <body>
-            <div class="profile-card">
-
-                <h1>👨‍🌾 ${farmerData.name}</h1>
-
-                <p><b>Farmer ID:</b> ${farmerData.farmerId}</p>
-
-                <h3>About the Farmer</h3>
-                <p>${profile.about}</p>
-
-                <h3>Farming Methods</h3>
-                <p>${profile.methods}</p>
-
-                <h3>Fertilizers and Inputs Used</h3>
-                <p>${profile.inputs}</p>
-                <h3>🌿 Farm Photos</h3>
-
-<div class="farm-photos">
-    ${
-        profile.photos && profile.photos.length > 0
-        ? profile.photos.map((photo, index) => `
-    <img src="${photo}" alt="Farm photo ${index + 1}">
-`).join("")
-        : '<p>No farm photos uploaded yet.</p>'
-    }
-</div>
-
-                <h3>Contact Information</h3>
-
-                <div class="contact">
-                    📞 ${profile.contact}
-                </div>
-
-            </div>
-        </body>
-        </html>
-    `);
-
-    profileWindow.document.close();
-}
-window.addEventListener("storage", function(event) {
-    if (event.key === "agriBids") {
-        displayMyBids();
-    }
-});
-// =====================================
-// EDIT CROP FUNCTIONALITY
-// =====================================
-
-function editCrop(cropId) {
-
-    const crops = getCrops();
-
-    const farmerMobile = localStorage.getItem("loggedInFarmer");
-
-    const crop = crops.find(item =>
-        item.id === cropId &&
-        item.farmerMobile === farmerMobile
-    );
-
-    if (!crop) {
-        alert("Crop listing not found.");
-        return;
-    }
-
-    document.getElementById("editCropId").value = crop.id;
-    document.getElementById("editCropName").value = crop.name;
-    document.getElementById("editCropQuantity").value = crop.quantity;
-    document.getElementById("editCropQuality").value = crop.quality;
-    document.getElementById("editCropPrice").value = crop.price;
-    document.getElementById("editCropState").value = crop.state || "";
-    document.getElementById("editCropDistrict").value = crop.district || "";
-    document.getElementById("editCropVillage").value = crop.village || "";
-    document.getElementById("editCropAddress").value = crop.address || "";
-
-    // Display existing photos
-    const photoContainer = document.getElementById("editCurrentPhotos");
-
-    photoContainer.innerHTML = "";
-
-    if (crop.photos && crop.photos.length > 0) {
-
-        photoContainer.innerHTML = crop.photos.map((photo, index) => `
-            <img src="${photo}" alt="Crop photo ${index + 1}">
-        `).join("");
-
-    } else {
-        photoContainer.innerHTML = "<p>No photos uploaded.</p>";
-    }
-
-    document.getElementById("editCropPhotos").value = "";
-    document.getElementById("removeOldPhotos").checked = false;
-
-    document.getElementById("editCropModal").style.display = "flex";
+  }
 }
 
+if (cropsGrid) {
+  cropsGrid.addEventListener("click", async (event) => {
+    const editButton = event.target.closest("[data-edit-crop]");
+    if (editButton) {
+      const crop = crops.find((item) => item.id === editButton.dataset.editCrop);
+      if (crop) openEditCropModal(crop);
+      return;
+    }
 
-// Close popup
+    const profileButton = event.target.closest("[data-farmer-profile]");
+    if (profileButton) {
+      await viewFarmerProfile(profileButton.dataset.farmerProfile);
+      return;
+    }
+
+    const bidButton = event.target.closest("[data-place-bid]");
+    if (bidButton) openBidModal(bidButton.dataset.placeBid);
+  });
+}
+
+function openEditCropModal(crop) {
+  document.getElementById("editCropId").value = crop.id;
+  document.getElementById("editCropName").value = crop.name;
+  document.getElementById("editCropQuantity").value = crop.quantity;
+  document.getElementById("editCropQuality").value = crop.quality;
+  document.getElementById("editCropPrice").value = crop.price;
+  document.getElementById("editCropState").value = crop.state || "";
+  document.getElementById("editCropDistrict").value = crop.district || "";
+  document.getElementById("editCropVillage").value = crop.village || "";
+  document.getElementById("editCropAddress").value = crop.address || "";
+
+  const photoContainer = document.getElementById("editCurrentPhotos");
+  photoContainer.replaceChildren();
+  for (const [index, url] of (crop.photos || []).entries()) {
+    const image = document.createElement("img");
+    image.src = url;
+    image.alt = `Crop photo ${index + 1}`;
+    image.loading = "lazy";
+    photoContainer.append(image);
+  }
+  document.getElementById("editCropPhotos").value = "";
+  document.getElementById("removeOldPhotos").checked = false;
+  document.getElementById("editCropModal").style.display = "flex";
+}
+
 function closeEditCropModal() {
-    document.getElementById("editCropModal").style.display = "none";
+  document.getElementById("editCropModal").style.display = "none";
 }
-
-
-// Save edited crop
-const editCropForm = document.getElementById("editCropForm");
 
 if (editCropForm) {
+  editCropForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = editCropForm.querySelector('button[type="submit"]');
+    setButtonBusy(button, true, "Saving changes...", "Save Changes");
 
-    editCropForm.addEventListener("submit", async function(event) {
+    try {
+      const cropId = document.getElementById("editCropId").value;
+      const crop = crops.find((item) => item.id === cropId);
+      if (!crop || crop.farmerUid !== currentUser.uid) {
+        throw new Error("Crop listing not found.");
+      }
 
-        event.preventDefault();
+      const newFiles = Array.from(document.getElementById("editCropPhotos").files);
+      const oldPhotos = document.getElementById("removeOldPhotos").checked
+        ? []
+        : (crop.photos || []);
+      if (oldPhotos.length + newFiles.length > 5) {
+        throw new Error("You can keep a maximum of five photos.");
+      }
+      const photos = [
+        ...oldPhotos,
+        ...await uploadPhotos(newFiles, "crop-photos", currentUser.uid)
+      ];
+      const name = document.getElementById("editCropName").value.trim();
+      const village = document.getElementById("editCropVillage").value.trim();
+      const district = document.getElementById("editCropDistrict").value.trim();
+      const state = document.getElementById("editCropState").value.trim();
 
-        const cropId = Number(
-            document.getElementById("editCropId").value
-        );
+      await updateCrop(cropId, {
+        name,
+        quantity: Number(document.getElementById("editCropQuantity").value),
+        quality: document.getElementById("editCropQuality").value,
+        price: Number(document.getElementById("editCropPrice").value),
+        village,
+        district,
+        state,
+        address: document.getElementById("editCropAddress").value.trim(),
+        location: [village, district, state].filter(Boolean).join(", "),
+        emoji: getCropEmoji(name),
+        photos
+      });
 
-        const crops = getCrops();
+      closeEditCropModal();
+      editCropForm.reset();
+    } catch (error) {
+      console.error("Crop update error:", error);
+      showMessage(error.message || "Unable to update crop.", true);
+    } finally {
+      setButtonBusy(button, false, "Saving changes...", "Save Changes");
+    }
+  });
+}
 
-        const index = crops.findIndex(crop =>
-            crop.id === cropId &&
-            crop.farmerMobile === localStorage.getItem("loggedInFarmer")
-        );
+if (bidForm) {
+  bidForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = bidForm.querySelector('button[type="submit"]');
+    const error = document.getElementById("bidError");
+    error.textContent = "";
 
-        if (index === -1) {
-            alert("Crop listing not found.");
-            return;
-        }
+    try {
+      if (!selectedCrop) throw new Error("Choose a crop before placing a bid.");
+      const amount = Number(document.getElementById("bidAmount").value);
+      const quantity = Number(document.getElementById("bidQuantity").value);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        throw new Error("Enter a valid bid price.");
+      }
+      if (!Number.isFinite(quantity) || quantity <= 0 ||
+          quantity > Number(selectedCrop.quantity)) {
+        throw new Error("Enter a quantity within the available stock.");
+      }
 
-        const name = document.getElementById("editCropName").value.trim();
-        const quantity = Number(document.getElementById("editCropQuantity").value);
-        const quality = document.getElementById("editCropQuality").value;
-        const price = Number(document.getElementById("editCropPrice").value);
+      setButtonBusy(button, true, "Submitting...", "Submit Bid");
+      await createBid({
+        cropId: selectedCrop.id,
+        buyerUid: currentUser.uid,
+        buyerName: currentProfile.name,
+        farmerUid: selectedCrop.farmerUid,
+        farmerName: selectedCrop.farmerName,
+        amount,
+        quantity,
+        unit: "kg",
+        total: amount * quantity
+      });
+      closeBidModal();
+    } catch (submitError) {
+      console.error("Bid submission error:", submitError);
+      error.textContent = submitError.message || "Could not submit the bid.";
+    } finally {
+      setButtonBusy(button, false, "Submitting...", "Submit Bid");
+    }
+  });
+}
 
-        const state = document.getElementById("editCropState").value.trim();
-        const district = document.getElementById("editCropDistrict").value.trim();
-        const village = document.getElementById("editCropVillage").value.trim();
-        const address = document.getElementById("editCropAddress").value.trim();
+const searchInput = document.getElementById("searchCrop");
+if (searchInput) {
+  searchInput.addEventListener("input", () => renderBuyerCrops(searchInput.value));
+}
 
-        if (!name || !state || !district || !village ||
-            quantity <= 0 || price <= 0) {
+document.getElementById("farmerBidsList")?.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-bid-status]");
+  if (!button) return;
+  button.disabled = true;
+  try {
+    await setBidStatus(button.dataset.bidId, button.dataset.bidStatus);
+  } catch (error) {
+    console.error("Bid update error:", error);
+    showMessage(error.message || "Could not update the bid.", true);
+    button.disabled = false;
+  }
+});
 
-            alert("Please enter valid crop details.");
-            return;
-        }
+const marketPricesContainer = document.getElementById("marketPriceContainer");
+if (marketPricesContainer && firebaseConfigured) {
+  mountMarketPrices(
+    marketPricesContainer,
+    document.getElementById("marketPriceSearch")
+  );
+} else if (marketPricesContainer) {
+  marketPricesContainer.textContent =
+    "Firebase is not configured. Add project settings to .env.local to load market prices.";
+}
 
-        const photoInput = document.getElementById("editCropPhotos");
-        const newFiles = photoInput ? Array.from(photoInput.files) : [];
+window.closeBidModal = closeBidModal;
+window.closeEditCropModal = closeEditCropModal;
+window.closeFarmerProfile = closeFarmerProfile;
 
-        if (newFiles.length > 5) {
-            alert("You can select a maximum of 5 photos.");
-            return;
-        }
+document.getElementById("logoutButton")?.addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+    window.location.assign("index.html");
+  } catch (error) {
+    console.error("Sign out error:", error);
+    showMessage("Could not sign out. Please try again.", true);
+  }
+});
 
-        if (newFiles.some(file => !file.type.startsWith("image/"))) {
-            alert("Please select image files only.");
-            return;
-        }
+if (!firebaseConfigured || !auth) {
+  showMessage(
+    "Firebase is not configured. Copy the project settings into .env.local before using the dashboard.",
+    true
+  );
+} else {
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      unsubscribeCrops?.();
+      unsubscribeBids?.();
+      window.location.replace(role === "farmer" ? "farmer-login.html" : "buyer-login.html");
+      return;
+    }
 
-        try {
+    try {
+      const profile = await getUserProfile(user.uid);
+      if (!profile || profile.role !== role) {
+        window.location.replace("index.html");
+        return;
+      }
+      currentUser = user;
+      currentProfile = profile;
+      const welcome = document.querySelector(".dashboard-header h1");
+      if (welcome && profile.name) {
+        welcome.textContent = `Welcome, ${profile.name}! ${role === "farmer" ? "👨‍🌾" : "🛍️"}`;
+      }
 
-            const oldPhotos = document.getElementById("removeOldPhotos").checked
-                ? []
-                : (crops[index].photos || []);
-
-            if (oldPhotos.length + newFiles.length > 5) {
-                alert(
-                    "You can keep a maximum of 5 photos. Remove old photos or select fewer new ones."
-                );
-                return;
-            }
-
-            const compressedPhotos = await Promise.all(
-                newFiles.map(file => compressCropPhoto(file))
-            );
-
-            const updatedPhotos = [
-                ...oldPhotos,
-                ...compressedPhotos
-            ];
-
-            crops[index] = {
-                ...crops[index],
-                name: name,
-                quantity: quantity,
-                quality: quality,
-                price: price,
-                state: state,
-                district: district,
-                village: village,
-                address: address,
-                location: `${village}, ${district}, ${state}`,
-                emoji: getCropEmoji(name),
-                photos: updatedPhotos
-            };
-
-            saveCrops(crops);
-
-            alert("Crop listing updated successfully!");
-
-            closeEditCropModal();
-            editCropForm.reset();
-
-            displayFarmerCrops();
-            displayBuyerCrops();
-
-        } catch (error) {
-
-            console.error("Edit crop error:", error);
-
-            alert("Unable to update crop. Try smaller photos.");
-
-        }
-    });
+      unsubscribeCrops?.();
+      unsubscribeBids?.();
+      unsubscribeCrops = subscribeCrops((records) => {
+        crops = records;
+        renderAll();
+      }, handleDataError);
+      unsubscribeBids = subscribeUserBids(user.uid, role, (records) => {
+        bids = records;
+        renderAll();
+      }, handleDataError);
+    } catch (error) {
+      handleDataError(error);
+    }
+  });
 }

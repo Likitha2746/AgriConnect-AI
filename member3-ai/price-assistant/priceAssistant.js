@@ -1,9 +1,13 @@
 
 import marketPrices from "./marketPrices.js";
 
-function getPriceRecommendation(crop) {
-    const cropPrices = marketPrices.filter(
-        item => item.crop.toLowerCase() === crop.toLowerCase()
+function getPriceRecommendation(crop, sourcePrices = marketPrices) {
+    const normalizeCrop = (value) => String(value || "")
+        .toLowerCase()
+        .replace(/oes$/, "o")
+        .replace(/s$/, "");
+    const cropPrices = sourcePrices.filter((item) =>
+        normalizeCrop(item.crop || item.commodity) === normalizeCrop(crop)
     );
 
     if (cropPrices.length === 0) {
@@ -13,17 +17,20 @@ function getPriceRecommendation(crop) {
         };
     }
 
-    const prices = cropPrices.map(item => item.price);
-
-    const minimumPrice = Math.min(...prices);
-    const maximumPrice = Math.max(...prices);
-
-    const total = prices.reduce(
-        (sum, price) => sum + price,
-        0
-    );
-
-    const averagePrice = total / prices.length;
+    const minimumPrice = Math.min(...cropPrices.map((item) =>
+        Number(item.minPricePerKg ?? item.price)
+    ));
+    const maximumPrice = Math.max(...cropPrices.map((item) =>
+        Number(item.maxPricePerKg ?? item.price)
+    ));
+    const averagePrice = cropPrices.reduce((sum, item) => {
+        const average = Number(item.averagePricePerKg ?? item.price);
+        const minimum = Number(item.minPricePerKg ?? item.price);
+        const maximum = Number(item.maxPricePerKg ?? item.price);
+        return sum + (Number.isFinite(average)
+            ? average
+            : (minimum + maximum) / 2);
+    }, 0) / cropPrices.length;
 
     const suggestedPrice = averagePrice * 1.05;
 

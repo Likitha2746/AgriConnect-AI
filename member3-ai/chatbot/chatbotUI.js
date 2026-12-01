@@ -1,5 +1,6 @@
 import { speakText } from "./textToSpeech.js";
 import getChatbotResponse from "./chatbot.js";
+import { getMarketPrices } from "../../member2-backend/firestore-service.js";
 
 const chatBody = document.getElementById("chatBody");
 const userInput = document.getElementById("userInput");
@@ -10,7 +11,41 @@ const roleSelect = document.getElementById("roleSelect");
 const roleStatus = document.getElementById("roleStatus");
 
 let selectedLanguage = "en";
-let selectedRole = "farmer";
+const requestedRole = new URLSearchParams(window.location.search).get("role");
+roleSelect.value = requestedRole === "buyer" ? "buyer" : "farmer";
+let selectedRole = roleSelect.value;
+let marketPriceRecords = [];
+const marketPricesReady = getMarketPrices()
+    .then(records => {
+        marketPriceRecords = records;
+    })
+    .catch(error => {
+        console.warn("Market prices are unavailable; using sample recommendations.", error);
+    });
+
+const dashboardLink = document.getElementById("dashboardLink");
+dashboardLink.href = selectedRole === "farmer"
+    ? "../../member1-fronted/farmer.html"
+    : "../../member1-fronted/buyer.html";
+
+function updateWelcomeMessage() {
+    const message = selectedLanguage === "kn"
+        ? selectedRole === "farmer"
+            ? "ನಮಸ್ಕಾರ! ರೈತರಿಗೆ ಸ್ವಾಗತ. ಬೆಳೆಗಳ ಬೆಲೆ ಮತ್ತು ಮಾರಾಟದ ಬಗ್ಗೆ ಕೇಳಿ!"
+            : "ನಮಸ್ಕಾರ! ಖರೀದಿದಾರರಿಗೆ ಸ್ವಾಗತ. ಬೆಳೆಗಳು ಮತ್ತು ಖರೀದಿಯ ಬಗ್ಗೆ ಕೇಳಿ!"
+        : selectedRole === "farmer"
+            ? "Hello Farmer! Welcome to AgriConnect AI. Ask me about crop prices and selling."
+            : "Hello Buyer! Welcome to AgriConnect AI. Ask me about crops and purchasing.";
+    document.getElementById("welcomeMessage").textContent = message;
+    roleStatus.textContent = selectedRole === "farmer"
+        ? "Farmer Assistant • Online"
+        : "Buyer Assistant • Online";
+    dashboardLink.href = selectedRole === "farmer"
+        ? "../../member1-fronted/farmer.html"
+        : "../../member1-fronted/buyer.html";
+}
+
+updateWelcomeMessage();
 
 // Display messages
 
@@ -36,7 +71,13 @@ function addMessage(message, sender) {
         speakerButton.title = "Listen to response";
 
         speakerButton.addEventListener("click", function() {
-            speakText(message, selectedLanguage);
+            try {
+                speakText(message, selectedLanguage);
+            } catch (error) {
+                console.error("Text-to-speech error:", error);
+                document.getElementById("voiceStatus").textContent =
+                    "Text-to-speech is not available in this browser.";
+            }
         });
 
         messageDiv.appendChild(speakerButton);
@@ -48,17 +89,19 @@ function addMessage(message, sender) {
 
 
 // Send message
-function sendMessage() {
+async function sendMessage() {
     const message = userInput.value.trim();
 
     if (message === "") return;
 
     addMessage(message, "user");
 
+    await marketPricesReady;
     const response = getChatbotResponse(
         message,
         selectedLanguage,
-        selectedRole
+        selectedRole,
+        marketPriceRecords
     );
 
     addMessage(response, "bot");
@@ -81,6 +124,7 @@ languageSelect.addEventListener("change", function() {
             "bot"
         );
     }
+    updateWelcomeMessage();
 });
 
 // Farmer / Buyer selection
@@ -98,32 +142,17 @@ roleSelect.addEventListener("change", function() {
             ? "Farmer Assistant • Online"
             : "Buyer Assistant • Online";
 
-    // Display fresh welcome message
-    if (selectedLanguage === "kn") {
-        if (selectedRole === "farmer") {
-            addMessage(
-                "ನಮಸ್ಕಾರ! ರೈತರಿಗೆ ಸ್ವಾಗತ. ಬೆಳೆಗಳ ಬೆಲೆ ಮತ್ತು ಮಾರಾಟದ ಬಗ್ಗೆ ಕೇಳಿ!",
-                "bot"
-            );
-        } else {
-            addMessage(
-                "ನಮಸ್ಕಾರ! ಖರೀದಿದಾರರಿಗೆ ಸ್ವಾಗತ. ಬೆಳೆಗಳು ಮತ್ತು ಖರೀದಿಯ ಬಗ್ಗೆ ಕೇಳಿ!",
-                "bot"
-            );
-        }
-    } else {
-        if (selectedRole === "farmer") {
-            addMessage(
-                "Hello Farmer! Welcome to AgriConnect AI. Ask me about crop prices and selling.",
-                "bot"
-            );
-        } else {
-            addMessage(
-                "Hello Buyer! Welcome to AgriConnect AI. Ask me about crops and purchasing.",
-                "bot"
-            );
-        }
-    }
+    updateWelcomeMessage();
+    addMessage(
+        selectedLanguage === "kn"
+            ? selectedRole === "farmer"
+                ? "ನಮಸ್ಕಾರ! ರೈತರಿಗೆ ಸ್ವಾಗತ. ಬೆಳೆಗಳ ಬೆಲೆ ಮತ್ತು ಮಾರಾಟದ ಬಗ್ಗೆ ಕೇಳಿ!"
+                : "ನಮಸ್ಕಾರ! ಖರೀದಿದಾರರಿಗೆ ಸ್ವಾಗತ. ಬೆಳೆಗಳು ಮತ್ತು ಖರೀದಿಯ ಬಗ್ಗೆ ಕೇಳಿ!"
+            : selectedRole === "farmer"
+                ? "Hello Farmer! Welcome to AgriConnect AI. Ask me about crop prices and selling."
+                : "Hello Buyer! Welcome to AgriConnect AI. Ask me about crops and purchasing.",
+        "bot"
+    );
 });
 
 
@@ -145,8 +174,10 @@ const SpeechRecognition =
 if (!micButton) {
     console.error("Microphone button not found!");
 } else if (!SpeechRecognition) {
-    console.error("Speech recognition is not supported!");
     micButton.disabled = true;
+    micButton.title = "Speech recognition is not supported in this browser.";
+    document.getElementById("voiceStatus").textContent =
+        "Voice input is not supported in this browser. You can still type your question.";
 } else {
 
     const recognition = new SpeechRecognition();
@@ -165,6 +196,8 @@ if (!micButton) {
             micButton.textContent = "🔴";
         } catch (error) {
             console.error("Microphone error:", error);
+            document.getElementById("voiceStatus").textContent =
+                "Could not start microphone input. Check browser microphone permission.";
         }
     });
 
@@ -180,5 +213,7 @@ if (!micButton) {
     recognition.onerror = function(event) {
         micButton.textContent = "🎤";
         console.error("Speech recognition error:", event.error);
+        document.getElementById("voiceStatus").textContent =
+            `Voice input error: ${event.error}. You can type your question instead.`;
     };
 }

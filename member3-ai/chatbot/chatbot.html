@@ -19,13 +19,17 @@
                 <h2>AgriConnect AI</h2>
                 <p id="roleStatus">Agricultural Assistant • Online</p>
             </div>
+            <nav class="chat-navigation">
+                <a href="../../member1-fronted/index.html">Home</a>
+                <a id="dashboardLink" href="../../member1-fronted/index.html">Dashboard</a>
+            </nav>
 
-            <select id="roleSelect">
+            <select id="roleSelect" aria-label="Assistant role">
                 <option value="farmer">Farmer</option>
                 <option value="buyer">Buyer</option>
             </select>
 
-            <select id="languageSelect">
+            <select id="languageSelect" aria-label="Response language">
                 <option value="en">English</option>
                 <option value="kn">ಕನ್ನಡ</option>
             </select>
@@ -33,7 +37,7 @@
 
         <div class="chat-body" id="chatBody">
 
-            <div class="message bot-message">
+            <div class="message bot-message" id="welcomeMessage">
                 Hello! Welcome to AgriConnect AI.
                 How can I help you today?
             </div>
@@ -49,8 +53,9 @@
 
     <button id="micButton" type="button">🎤</button>
 
-    <button id="sendButton">Send</button>
+    <button id="sendButton" type="button">Send</button>
 </div>
+<p id="voiceStatus" class="voice-status" role="status" aria-live="polite"></p>
 
     <script type="module" src="chatbotUI.js"></script>
 

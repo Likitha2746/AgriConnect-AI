@@ -1,7 +1,11 @@
 {
   "type": "module",
   "scripts": {
-    "dev": "vite"
+    "dev": "vite .. --config ./vite.config.js --host 127.0.0.1",
+    "build": "vite build .. --config ./vite.config.js",
+    "preview": "vite preview .. --config ./vite.config.js --host 127.0.0.1",
+    "test:ai": "node --test ../member3-ai/chatbot/chatbot.test.js",
+    "seed:market-prices": "node seed-market-prices.js"
   },
   "dependencies": {
     "csv-parse": "^7.0.3",

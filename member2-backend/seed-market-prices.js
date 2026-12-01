@@ -3,17 +3,35 @@ import { initializeApp, applicationDefault } from "firebase-admin/app";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { parse } from "csv-parse/sync";
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 
-console.log("Starting AgriConnect market price import...");
+const expectedProjectId = "agriconnect-ai-d3023";
+
+if (process.env.AGRI_FIREBASE_PROJECT_ID !== expectedProjectId) {
+  throw new Error(
+    `Set AGRI_FIREBASE_PROJECT_ID=${expectedProjectId} after verifying the target project.`
+  );
+}
+
+if (process.env.AGRI_CONFIRM_MARKET_PRICE_IMPORT !== "yes") {
+  throw new Error(
+    "Set AGRI_CONFIRM_MARKET_PRICE_IMPORT=yes only after confirming write authorization."
+  );
+}
+
+console.log(`Starting market price import for ${expectedProjectId}...`);
 
 initializeApp({
   credential: applicationDefault(),
-  projectId: "agriconnect-ai-d3023"
+  projectId: expectedProjectId
 });
 
 const db = getFirestore();
 
-const csvPath = "./data/agriconnect_karnataka_vegetable_mandi_prices.csv";
+const csvPath = fileURLToPath(new URL(
+  "./data-20261201T024107Z-1-001/data/agriconnect_karnataka_vegetable_mandi_prices.csv",
+  import.meta.url
+));
 
 if (!fs.existsSync(csvPath)) {
   throw new Error("CSV file not found inside the data folder!");
@@ -72,4 +90,5 @@ async function importPrices() {
 
 importPrices().catch((error) => {
   console.error("Import failed:", error);
+  process.exitCode = 1;
 });

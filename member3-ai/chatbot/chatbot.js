@@ -111,10 +111,22 @@ function getCropName(text) {
 }
 
 // Generate crop price response
-function getPriceMessage(crop, language) {
-    const result = getPriceRecommendation(crop);
+function getPriceMessage(crop, language, marketPriceRecords) {
+    let hasMarketData = marketPriceRecords.length > 0;
+    let result = getPriceRecommendation(
+        crop,
+        hasMarketData ? marketPriceRecords : undefined
+    );
+
+    if (!result.success && hasMarketData) {
+        result = getPriceRecommendation(crop);
+        hasMarketData = false;
+    }
 
     if (!result.success) {
+        if (language === "kn") {
+            return "ಕ್ಷಮಿಸಿ, ಈ ಬೆಳೆಗೆ ಬೆಲೆ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ.";
+        }
         return result.message;
     }
 
@@ -125,7 +137,7 @@ function getPriceMessage(crop, language) {
     };
 
     if (language === "kn") {
-        return `${kannadaCropNames[crop]} ಬೆಲೆ ವಿವರಗಳು (ಮಾದರಿ ಡೇಟಾ):
+        return `${kannadaCropNames[crop]} ಬೆಲೆ ವಿವರಗಳು (${hasMarketData ? "ಮಾರುಕಟ್ಟೆ ದತ್ತಾಂಶ" : "ಮಾದರಿ ಡೇಟಾ"}):
 
 ಕನಿಷ್ಠ ಬೆಲೆ: ₹${result.minimumPrice}/ಕೆಜಿ
 ಗರಿಷ್ಠ ಬೆಲೆ: ₹${result.maximumPrice}/ಕೆಜಿ
@@ -133,7 +145,7 @@ function getPriceMessage(crop, language) {
 ಶಿಫಾರಸು ಮಾಡಿದ ಪಟ್ಟಿ ಬೆಲೆ: ₹${result.suggestedPrice}/ಕೆಜಿ`;
     }
 
-    return `Based on sample data, here are the ${crop} price details:
+    return `Based on ${hasMarketData ? "reported market data" : "sample data"}, here are the ${crop} price details:
 
 Minimum price: ₹${result.minimumPrice}/kg
 Maximum price: ₹${result.maximumPrice}/kg
@@ -142,7 +154,12 @@ Suggested listing price: ₹${result.suggestedPrice}/kg`;
 }
 
 // Main chatbot function
-function getChatbotResponse(message, language = "en", role = "farmer") {
+function getChatbotResponse(
+    message,
+    language = "en",
+    role = "farmer",
+    marketPriceRecords = []
+) {
 
     // Normalize message
     const text = message
@@ -164,26 +181,6 @@ const isGreeting =
 if (isGreeting) {
     return response.greeting;
 }
-
-// Crop price recommendation
-if (containsAny(text, [
-    "price of tomato",
-    "tomato price",
-    "price of onion",
-    "onion price",
-    "price of potato",
-    "potato price",
-    "suggested price",
-    "listing price"
-])) {
-    const crop = getCropName(text);
-
-    if (crop) {
-        const result = getPriceRecommendation(crop);
-        return result.message;
-    }
-}
-
 
     // 2. Help and features
     if (containsAny(text, [
@@ -224,7 +221,7 @@ if (containsAny(text, [
         const crop = getCropName(text);
 
         if (crop) {
-            return getPriceMessage(crop, language);
+            return getPriceMessage(crop, language, marketPriceRecords);
         }
 
         return response.askCrop;

@@ -7,172 +7,45 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-    <div class="login-container">
+    <main class="login-container">
         <div class="login-box">
-
             <h1>👨‍🌾 My Farmer Profile</h1>
-
             <h3 id="registeredName"></h3>
             <p id="registeredFarmerId"></p>
             <p id="registeredMobile"></p>
-
             <p>Tell buyers more about yourself and your farming journey.</p>
 
             <form id="farmerProfileForm">
+                <label for="farmerAbout">About Me</label>
+                <textarea id="farmerAbout" required
+                    placeholder="Tell buyers about yourself and your farm..."></textarea>
 
-                <label>About Me</label>
-                <textarea id="farmerAbout"
-                    placeholder="Tell buyers about yourself and your farm..."
-                    required></textarea>
+                <label for="farmingMethods">Farming Methods</label>
+                <textarea id="farmingMethods" required
+                    placeholder="Example: Organic farming, drip irrigation..."></textarea>
 
-                <label>Farming Methods</label>
-                <textarea id="farmingMethods"
-                    placeholder="Example: Organic farming, drip irrigation..."
-                    required></textarea>
+                <label for="farmingInputs">Fertilizers and Inputs Used</label>
+                <textarea id="farmingInputs" required
+                    placeholder="Example: Compost, neem-based products..."></textarea>
 
-                <label>Fertilizers and Inputs Used</label>
-                <textarea id="farmingInputs"
-                    placeholder="Example: Compost, neem-based products..."
-                    required></textarea>
+                <label for="contactNumber">Mobile Number for Buyers</label>
+                <input type="tel" id="contactNumber" pattern="[0-9]{10}"
+                    maxlength="10" required>
 
-                <label>Mobile Number for Buyers</label>
-                <input type="tel" id="contactNumber"
-                    placeholder="Enter contact number"
-                    pattern="[0-9]{10}" maxlength="10" required>
-
-                <label>Farm Photos</label>
-                <input type="file" id="farmPhotos"
-                    accept="image/*" multiple>
+                <label for="farmPhotos">Farm Photos</label>
+                <input type="file" id="farmPhotos" accept="image/*" multiple>
+                <label>
+                    <input type="checkbox" id="replacePhotos">
+                    Replace existing photos with selected photos
+                </label>
 
                 <button type="submit">Save Profile</button>
-
             </form>
 
-            <p id="profileMessage"></p>
-
+            <p id="profileMessage" role="status" aria-live="polite"></p>
             <p><a href="farmer.html">← Back to Dashboard</a></p>
-
         </div>
-    </div>
-<script>
-const farmerMobile = localStorage.getItem("loggedInFarmer");
-
-if (!farmerMobile) {
-    alert("Please login first!");
-    window.location.href = "farmer-login.html";
-} else {
-
-    const farmerData = JSON.parse(
-        localStorage.getItem("farmer_" + farmerMobile) || "null"
-    );
-
-    if (!farmerData) {
-        alert("Farmer account not found. Please login again.");
-        window.location.href = "farmer-login.html";
-    } else {
-
-        document.getElementById("registeredName").innerText =
-            "Name: " + farmerData.name;
-
-        document.getElementById("registeredFarmerId").innerText =
-            "Farmer ID: " + farmerData.farmerId;
-
-        document.getElementById("registeredMobile").innerText =
-            "Registered Mobile: " + farmerData.mobile;
-
-        const profileKey = "farmerProfile_" + farmerMobile;
-
-        document.getElementById("farmerProfileForm")
-        .addEventListener("submit", async function(event) {
-
-            event.preventDefault();
-
-            const photoInput = document.getElementById("farmPhotos");
-            const files = Array.from(photoInput.files);
-
-            if (files.length > 5) {
-                document.getElementById("profileMessage").innerText =
-                    "Please upload a maximum of 5 photos.";
-                return;
-            }
-
-            const oldProfile = JSON.parse(
-                localStorage.getItem(profileKey) || "null"
-            );
-
-            const profile = {
-                about: document.getElementById("farmerAbout").value.trim(),
-                methods: document.getElementById("farmingMethods").value.trim(),
-                inputs: document.getElementById("farmingInputs").value.trim(),
-                contact: document.getElementById("contactNumber").value.trim(),
-                photos: oldProfile?.photos || []
-            };
-
-            if (!/^[0-9]{10}$/.test(profile.contact)) {
-                document.getElementById("profileMessage").innerText =
-                    "Please enter a valid 10-digit mobile number.";
-                return;
-            }
-
-            try {
-                if (files.length > 0) {
-                    const photoPromises = files.map(file => {
-                        return new Promise((resolve, reject) => {
-                            if (!file.type.startsWith("image/")) {
-                                reject(new Error("Please select image files only."));
-                                return;
-                            }
-
-                            const reader = new FileReader();
-                            reader.onload = () => resolve(reader.result);
-                            reader.onerror = () => reject(
-                                new Error("Could not read an uploaded photo.")
-                            );
-
-                            reader.readAsDataURL(file);
-                        });
-                    });
-
-                    profile.photos = await Promise.all(photoPromises);
-                }
-
-                localStorage.setItem(
-                    profileKey,
-                    JSON.stringify(profile)
-                );
-
-                document.getElementById("profileMessage").innerText =
-                    "Profile and photos saved successfully!";
-
-                photoInput.value = "";
-
-            } catch (error) {
-                document.getElementById("profileMessage").innerText =
-                    error.message || "Unable to save photos. Try smaller images.";
-            }
-        });
-
-        // Load saved profile
-        const savedProfile = JSON.parse(
-            localStorage.getItem(profileKey) || "null"
-        );
-
-        if (savedProfile) {
-            document.getElementById("farmerAbout").value =
-                savedProfile.about || "";
-
-            document.getElementById("farmingMethods").value =
-                savedProfile.methods || "";
-
-            document.getElementById("farmingInputs").value =
-                savedProfile.inputs || "";
-
-            document.getElementById("contactNumber").value =
-                savedProfile.contact || "";
-        }
-    }
-}
-</script>
+    </main>
+    <script type="module" src="farmer-profile.js"></script>
 </body>
 </html>

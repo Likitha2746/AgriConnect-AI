@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions | AgriConnect AI</title>
+    <link rel="stylesheet" href="../member1-fronted/style.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">🌱 AgriConnect <span>AI</span></div>
+        <nav>
+            <a href="../member1-fronted/index.html">Home</a>
+            <a href="../member1-fronted/farmer.html">Farmer Dashboard</a>
+            <a href="../member1-fronted/buyer.html">Buyer Dashboard</a>
+            <a href="../member3-ai/chatbot/chatbot.html">AI Assistant</a>
+        </nav>
+    </header>
+
+    <main class="dashboard">
+        <div class="dashboard-header">
+            <div>
+                <h1>📦 Transactions</h1>
+                <p>Track bid progress and complete accepted trades.</p>
+            </div>
+            <p id="transactionMessage" role="status" aria-live="polite"></p>
+        </div>
+
+        <section class="stats-grid" aria-label="Transaction totals">
+            <div class="stat-card"><p>Total bids</p><h2 id="totalTransactions">0</h2></div>
+            <div class="stat-card"><p>Pending</p><h2 id="transactionPending">0</h2></div>
+            <div class="stat-card"><p>Accepted</p><h2 id="transactionAccepted">0</h2></div>
+            <div class="stat-card"><p>Completed</p><h2 id="transactionCompleted">0</h2></div>
+        </section>
+
+        <section class="content-card">
+            <h2>Bid and transaction history</h2>
+            <div class="market-table-wrapper">
+                <table class="market-table">
+                    <thead>
+                        <tr>
+                            <th>Crop</th>
+                            <th>Buyer</th>
+                            <th>Farmer</th>
+                            <th>Quantity</th>
+                            <th>Offer / kg</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionList">
+                        <tr><td colspan="7">Loading transactions...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script type="module" src="transactions.js"></script>
+</body>
+</html>

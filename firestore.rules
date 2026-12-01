@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hasRole(role) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.uid == userId
+        && request.resource.data.role in ['farmer', 'buyer'];
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['name', 'mobile']);
+      allow delete: if false;
+    }
+
+    match /farmer_profiles/{farmerId} {
+      allow read: if signedIn();
+      allow create, update: if hasRole('farmer')
+        && request.auth.uid == farmerId;
+      allow delete: if false;
+    }
+
+    match /crops/{cropId} {
+      allow read: if signedIn();
+      allow create: if hasRole('farmer')
+        && request.resource.data.farmerUid == request.auth.uid
+        && request.resource.data.active == true
+        && request.resource.data.quantity is number
+        && request.resource.data.quantity > 0;
+      allow update: if hasRole('farmer')
+        && resource.data.farmerUid == request.auth.uid
+        && request.resource.data.farmerUid == resource.data.farmerUid;
+      allow delete: if hasRole('farmer')
+        && resource.data.farmerUid == request.auth.uid;
+    }
+
+    match /bids/{bidId} {
+      allow read: if signedIn()
+        && (resource.data.buyerUid == request.auth.uid
+          || resource.data.farmerUid == request.auth.uid);
+      allow create: if hasRole('buyer')
+        && request.resource.data.buyerUid == request.auth.uid
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.amount is number
+        && request.resource.data.amount > 0
+        && request.resource.data.quantity is number
+        && request.resource.data.quantity > 0
+        && exists(/databases/$(database)/documents/crops/$(request.resource.data.cropId))
+        && get(/databases/$(database)/documents/crops/$(request.resource.data.cropId)).data.farmerUid
+          == request.resource.data.farmerUid
+        && get(/databases/$(database)/documents/crops/$(request.resource.data.cropId)).data.active == true
+        && request.resource.data.quantity
+          <= get(/databases/$(database)/documents/crops/$(request.resource.data.cropId)).data.quantity;
+      allow update: if hasRole('farmer')
+        && resource.data.farmerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'updatedAt'])
+        && ((resource.data.status == 'Pending'
+              && request.resource.data.status in ['Accepted', 'Rejected'])
+          || (resource.data.status == 'Accepted'
+              && request.resource.data.status == 'Completed'));
+      allow delete: if false;
+    }
+
+    match /market_prices/{priceId} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}
